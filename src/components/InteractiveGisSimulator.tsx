@@ -150,15 +150,6 @@ export const InteractiveGisSimulator: React.FC<InteractiveGisSimulatorProps> = (
           style: (feature) => getSimulatorStyle(feature),
           onEachFeature: (feature, l) => {
             const p = feature?.properties || {};
-            const c = classifyPolaRuangFeature(feature);
-            const luas = p.LUASHA ? `${Number(p.LUASHA).toFixed(1)} Ha` : '';
-            l.bindTooltip(
-              `<div style="font-family:monospace;font-size:11px;color:#0f172a;">
-                <strong>[${p.kode_zona || c.code}] ${p.NAMOBJ || c.name}</strong><br/>
-                <span>${p.WADMKC || 'Kab. Purworejo'}${luas ? ` • ${luas}` : ''}</span>
-              </div>`,
-              { sticky: true }
-            );
 
             l.on('click', (e: L.LeafletMouseEvent) => {
               L.DomEvent.stopPropagation(e);
