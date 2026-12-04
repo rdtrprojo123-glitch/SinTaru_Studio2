@@ -381,7 +381,7 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
 
   // UI State matching Modern GIS Portal Reference
   const [activeDrawer, setActiveDrawer] = useState<DrawerTab | null>('layer');
-  const [mapTheme, setMapTheme] = useState<MapTheme>('administrasi');
+  const [mapTheme, setMapTheme] = useState<MapTheme>('pola_ruang');
   const [selectedBasemap, setSelectedBasemap] = useState<'osm' | 'satelit' | 'positron' | 'topo'>('osm');
 
   // Layer Controls State (Administrasi: Batas Desa & Batas Kecamatan)
@@ -391,11 +391,14 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
   const [showBatasKecamatan, setShowBatasKecamatan] = useState<boolean>(true);
   const [isAdminLayersLoaded, setIsAdminLayersLoaded] = useState<boolean>(false);
 
-  // Pola Ruang Layer State
-  const [showPolaRuang, setShowPolaRuang] = useState<boolean>(false);
+  // Pola Ruang Layer State (auto-loaded from /pola_ruang.json)
+  const [showPolaRuang, setShowPolaRuang] = useState<boolean>(true);
   const [polaRuangOpacity, setPolaRuangOpacity] = useState<number>(0.75);
+  const polaRuangOpacityRef = useRef<number>(0.75);
+  polaRuangOpacityRef.current = polaRuangOpacity;
   const [isPolaRuangLoaded, setIsPolaRuangLoaded] = useState<boolean>(false);
-  const [polaRuangFileName, setPolaRuangFileName] = useState<string>('');
+  const [polaRuangFileName, setPolaRuangFileName] = useState<string>('pola_ruang.json');
+  const [polaRuangTotalFeatures, setPolaRuangTotalFeatures] = useState<number>(0);
   const [polaRuangSearch, setPolaRuangSearch] = useState<string>('');
   const [selectedPolaCodeFilter, setSelectedPolaCodeFilter] = useState<string | null>(null);
   const [polaRuangCounts, setPolaRuangCounts] = useState<Record<string, number>>({});
@@ -408,7 +411,7 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
   const [strukturRuangSearch, setStrukturRuangSearch] = useState<string>('');
 
   const [showIzinOnline, setShowIzinOnline] = useState<boolean>(true);
-  const [activeLegendSubtab, setActiveLegendSubtab] = useState<'administrasi' | 'pola_ruang' | 'struktur_ruang'>('administrasi');
+  const [activeLegendSubtab, setActiveLegendSubtab] = useState<'administrasi' | 'pola_ruang' | 'struktur_ruang'>('pola_ruang');
 
   // Measure / Tool Mode
   const [isMeasuring, setIsMeasuring] = useState<boolean>(false);
@@ -566,24 +569,23 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
         const kecLayer = L.geoJSON(kecData, {
           style: (feature) => getAdminFeatureStyle(feature),
           onEachFeature: (feature, layer) => {
-            const { admName, areaLabel, pcode } = extractAdminFeatureProps(feature.properties);
-            const hexColor = getKecamatanColor(admName);
+            const p = feature?.properties || {};
+            const { admName } = extractAdminFeatureProps(p);
+            const desaName = p.WADMKK ? String(p.WADMKK) : '';
+            const kecName = p.WADMKC ? String(p.WADMKC) : admName;
 
             kecamatanLayersMapRef.current.set(admName, layer as L.Path);
 
-            layer.bindTooltip(
-              `<div style="font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif; padding: 4px 6px; min-width: 170px; color: #0f172a;">
-                <div style="display: flex; align-items: center; gap: 7px; margin-bottom: 4px;">
-                  <span style="display: inline-block; width: 12px; height: 12px; border-radius: 3px; background-color: ${hexColor}; border: 1.5px solid #0f172a; flex-shrink: 0; box-shadow: 0 1px 2px rgba(0,0,0,0.15);"></span>
-                  <strong style="color: #0f172a; font-size: 12px; font-weight: 800; letter-spacing: -0.01em;">Kecamatan ${admName}</strong>
-                </div>
-                <div style="color: #475569; font-size: 10.5px; line-height: 1.35; padding-top: 3px; border-top: 1px solid #f1f5f9; display: flex; justify-content: space-between; gap: 8px;">
-                  <span>Kode: <strong style="color: #0f172a;">${pcode || '-'}</strong></span>
-                  <span style="font-weight: 600; color: #2563eb;">${areaLabel}</span>
-                </div>
-              </div>`,
-              { sticky: true }
-            );
+            const adminTooltipHtml = desaName
+              ? `<div style="font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif; padding: 3px 6px; color: #0f172a;">
+                  <div style="font-size: 11.5px; font-weight: 800; color: #0f172a;">Desa ${desaName}</div>
+                  <div style="font-size: 10.5px; color: #475569; margin-top: 1px;">Kec. ${kecName}</div>
+                </div>`
+              : `<div style="font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif; padding: 3px 6px; color: #0f172a;">
+                  <div style="font-size: 11.5px; font-weight: 800; color: #0f172a;">Kec. ${kecName}</div>
+                </div>`;
+
+            layer.bindTooltip(adminTooltipHtml, { sticky: true });
 
             layer.on({
               mouseover: (e) => {
@@ -602,7 +604,17 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
                 L.DomEvent.stopPropagation(e);
                 soundEffects.playClick();
                 const targetLatLng = e.latlng || (layer as L.Polygon).getBounds().getCenter();
-                handleGeoJsonFeatureClick(feature, targetLatLng, layer as L.Polygon, map);
+                setSelectedKecamatanName(kecName);
+                setSelectedItr(null);
+                setActiveDrawer(null);
+                if (inspectionMarkerRef.current) {
+                  map.removeLayer(inspectionMarkerRef.current);
+                  inspectionMarkerRef.current = null;
+                }
+                L.popup({ closeButton: true, autoPan: true })
+                  .setLatLng(targetLatLng)
+                  .setContent(adminTooltipHtml)
+                  .openOn(map);
               }
             });
           }
@@ -616,18 +628,16 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
           style: () => getDesaFeatureStyle(),
           onEachFeature: (feature, layer) => {
             const p = feature?.properties || {};
-            const { admName, pcode } = extractAdminFeatureProps(p);
-            const desaName = p.WADMKD || p.NAMOBJ || p.DESA || `Desa #${pcode}`;
+            const { admName } = extractAdminFeatureProps(p);
+            const desaName = p.WADMKK ? String(p.WADMKK) : '-';
+            const kecName = p.WADMKC ? String(p.WADMKC) : admName;
 
-            layer.bindTooltip(
-              `<div style="font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif; padding: 3px 6px; min-width: 155px; color: #0f172a;">
-                <strong style="color: #0f172a; font-size: 11.5px; font-weight: 800; display: block;">Batas Administrasi Desa</strong>
-                <div style="color: #475569; font-size: 10.5px; margin-top: 2px;">
-                  ${desaName} &bull; Kec. <strong style="color: #0f172a;">${admName}</strong>
-                </div>
-              </div>`,
-              { sticky: true }
-            );
+            const desaPopupHtml = `<div style="font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif; padding: 3px 6px; color: #0f172a;">
+              <div style="font-size: 11.5px; font-weight: 800; color: #0f172a;">Desa ${desaName}</div>
+              <div style="font-size: 10.5px; color: #475569; margin-top: 1px;">Kec. ${kecName}</div>
+            </div>`;
+
+            layer.bindTooltip(desaPopupHtml, { sticky: true });
 
             layer.on({
               mouseover: (e) => {
@@ -646,7 +656,17 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
                 L.DomEvent.stopPropagation(e);
                 soundEffects.playClick();
                 const targetLatLng = e.latlng || (layer as L.Polygon).getBounds().getCenter();
-                handleGeoJsonFeatureClick(feature, targetLatLng, layer as L.Polygon, map);
+                setSelectedKecamatanName(kecName);
+                setSelectedItr(null);
+                setActiveDrawer(null);
+                if (inspectionMarkerRef.current) {
+                  map.removeLayer(inspectionMarkerRef.current);
+                  inspectionMarkerRef.current = null;
+                }
+                L.popup({ closeButton: true, autoPan: true })
+                  .setLatLng(targetLatLng)
+                  .setContent(desaPopupHtml)
+                  .openOn(map);
               }
             });
           }
@@ -758,7 +778,13 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
         if (!map.hasLayer(polaRuangLayerRef.current)) {
           polaRuangLayerRef.current.addTo(map);
         }
-        polaRuangLayerRef.current.setStyle((feature) => getPolaRuangFeatureStyle(feature, polaRuangOpacity));
+        const styleFn = (feature: any) => getPolaRuangFeatureStyle(feature, polaRuangOpacity);
+        polaRuangLayerRef.current.options.style = styleFn;
+        polaRuangLayerRef.current.setStyle(styleFn);
+        polaRuangLayerRef.current.bringToFront();
+        if (strukturRuangLayerRef.current && map.hasLayer(strukturRuangLayerRef.current)) {
+          strukturRuangLayerRef.current.bringToFront();
+        }
       }
     }
   }, [showPolaRuang, polaRuangOpacity, selectedPolaCodeFilter, isPolaRuangLoaded]);
@@ -1066,103 +1092,133 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
     }).bindTooltip(`<strong>${rawName || 'Simpul Struktur Ruang'}</strong>`, { sticky: true });
   };
 
+  const createPolaRuangGeoJsonLayer = (data: any) => {
+    const layer = L.geoJSON(data, {
+      style: (feature) => getPolaRuangFeatureStyle(feature, polaRuangOpacity),
+      onEachFeature: (feature, l) => {
+        const p = feature?.properties || {};
+        const c = classifyPolaRuangFeature(feature);
+        const name = p.NAMOBJ || p.ZONA || c.name;
+        const kecLabel = p.WADMKC || p.KECAMATAN || '';
+        const luas = p.LUASHA ? `Luas: ${Number(p.LUASHA).toFixed(1)} Ha` : '';
+        const rawKodeLabel = p.kode_zona || p.KODE_ZONA || c.subCode || c.code;
+        const codeBadge = `[${rawKodeLabel}]`;
+
+        l.bindTooltip(
+          `<div style="font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif; font-size: 11.5px; min-width: 205px; color: #0f172a; padding: 2px;">
+            <div style="display: flex; align-items: center; gap: 7px; margin-bottom: 5px;">
+              <span style="display: inline-block; width: 13px; height: 13px; border-radius: 3px; background-color: ${c.color}; border: 1.5px solid ${c.borderColor && c.borderColor !== 'transparent' ? c.borderColor : 'rgba(15,23,42,0.28)'}; flex-shrink: 0; box-shadow: 0 1px 2px rgba(0,0,0,0.15);"></span>
+              <strong style="color: #0f172a; font-size: 12px; font-weight: 800; letter-spacing: -0.01em;">${codeBadge} ${c.name}</strong>
+            </div>
+            <div style="font-size: 11px; font-weight: 600; color: #334155; line-height: 1.35; margin-bottom: 4px; word-break: break-word;">${name}${kecLabel ? ` • ${kecLabel}` : ''}</div>
+            <div style="font-size: 10px; color: #475569; padding-top: 5px; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+              <span style="font-weight: 700; color: ${c.category === 'lindung' ? '#047857' : '#0284c7'};">${c.category === 'lindung' ? '🛡️ Kawasan Lindung' : '🌾 Kawasan Budi Daya'}</span>
+              <span style="font-weight: 700; color: #64748b; font-family: monospace;">${luas}</span>
+            </div>
+          </div>`,
+          { sticky: true }
+        );
+
+        l.on({
+          mouseover: (ev) => {
+            ev.target.setStyle({
+              stroke: true,
+              color: '#0f172a',
+              weight: 2,
+              opacity: 0.9,
+              fillOpacity: Math.min(1, polaRuangOpacityRef.current + 0.15)
+            });
+          },
+          mouseout: (ev) => {
+            layer.resetStyle(ev.target);
+          },
+          click: (e) => {
+            L.DomEvent.stopPropagation(e);
+            soundEffects.playClick();
+            const aturan = getAturanZonasi(feature);
+            const isLindung = aturan.category === 'Kawasan Lindung';
+            const isKonservasi =
+              aturan.kodeZona === 'HL' ||
+              aturan.kodeZona === 'SP' ||
+              aturan.kodeZona === 'EM' ||
+              aturan.kodeZona === 'SPS' ||
+              aturan.kodeZona === 'CB';
+            const statusVal: 'SESUAI' | 'BERSYARAT' | 'TIDAK_DIIZINKAN' =
+              isKonservasi || isLindung ? 'BERSYARAT' : 'SESUAI';
+            const statusLabelVal = isLindung
+              ? 'Pemanfaatan Bersyarat Ketat (Kawasan Lindung Perda 10/2021)'
+              : 'Sesuai Arahan RTRW Kab. Purworejo';
+
+            if (inspectionMarkerRef.current) {
+              inspectionMarkerRef.current.setLatLng(e.latlng);
+            } else if (mapInstanceRef.current) {
+              const marker = L.marker(e.latlng, { icon: createPinIcon(aturan.color || '#2563eb') }).addTo(mapInstanceRef.current);
+              inspectionMarkerRef.current = marker;
+            }
+
+            setSelectedItr({
+              lat: Number(e.latlng.lat.toFixed(5)),
+              lng: Number(e.latlng.lng.toFixed(5)),
+              kecamatanName: p.WADMKC || p.KECAMATAN || 'Kabupaten Purworejo',
+              kodeWilayah: p.kode_zona || p.KODE_ZONA || aturan.kodeZona,
+              luasKm2: p.LUASHA ? Number((Number(p.LUASHA) / 100).toFixed(2)) : undefined,
+              zoneCode: aturan.kodeZona,
+              zoneName: aturan.namaKawasan,
+              category: aturan.category,
+              status: statusVal,
+              statusLabel: statusLabelVal,
+              kdbMax: aturan.intensitasBangunan?.kdbMax ?? (isLindung ? 0 : 60),
+              klbMax: aturan.intensitasBangunan?.klbMax ?? (isLindung ? 0 : 2.0),
+              kdhMin: aturan.intensitasBangunan?.kdhMin ?? (isLindung ? 90 : 20),
+              gsbMin: aturan.intensitasBangunan?.gsbMin ?? 5,
+              description: `${aturan.namaKawasan} (${aturan.luasTotal} - ${aturan.rujukanLuas}). Ketentuan pemanfaatan: ${aturan.rujukanPemanfaatan}.`,
+              permitRecommendations: aturan.ketentuanPemanfaatan.diperbolehkan || [],
+              aturan: aturan,
+              polygonProps: p,
+              isOutsideBoneBolango: false
+            });
+            setActiveDrawer(null);
+          }
+        });
+      }
+    });
+
+    const nextCounts: Record<string, number> = {};
+    for (const f of data.features || []) {
+      const classified = classifyPolaRuangFeature(f);
+      nextCounts[classified.code] = (nextCounts[classified.code] || 0) + 1;
+      if (classified.subCode) {
+        nextCounts[classified.subCode] = (nextCounts[classified.subCode] || 0) + 1;
+      }
+    }
+
+    return { layer, nextCounts, totalFeatures: Array.isArray(data.features) ? data.features.length : 0 };
+  };
+
   // Check and auto-load Pola Ruang and Struktur Ruang JSON from /public
   useEffect(() => {
     const fetchOptionalGeoJson = async (url: string) => {
-      const res = await fetch(url);
-      if (!res.ok) return null;
-      const ct = res.headers.get('content-type') || '';
-      if (!ct.includes('json')) return null;
-      const data = await res.json();
-      return data && Array.isArray(data.features) && data.features.length > 0 ? data : null;
+      try {
+        const res = await fetch(url);
+        if (!res.ok) return null;
+        const text = await res.text();
+        const data = JSON.parse(text);
+        return data && Array.isArray(data.features) && data.features.length > 0 ? data : null;
+      } catch {
+        return null;
+      }
     };
 
     fetchOptionalGeoJson('/pola_ruang.json')
       .then((data) => {
         if (!data) return;
-        const layer = L.geoJSON(data, {
-          style: (feature) => getPolaRuangFeatureStyle(feature, polaRuangOpacity),
-          onEachFeature: (feature, l) => {
-            const p = feature?.properties || {};
-            const c = classifyPolaRuangFeature(feature);
-            const name = p.NAMOBJ || p.ZONA || c.name;
-            const luas = p.LUASHA ? `Luas: ${Number(p.LUASHA).toFixed(1)} Ha` : '';
-            const codeBadge = `[${c.code}${c.subCode ? ` / ${c.subCode}` : ''}]`;
-
-            l.bindTooltip(
-              `<div style="font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif; font-size: 11.5px; min-width: 195px; color: #0f172a; padding: 2px;">
-                <div style="display: flex; align-items: center; gap: 7px; margin-bottom: 5px;">
-                  <span style="display: inline-block; width: 13px; height: 13px; border-radius: 3px; background-color: ${c.color}; border: 1.5px solid ${c.borderColor && c.borderColor !== 'transparent' ? c.borderColor : 'rgba(15,23,42,0.28)'}; flex-shrink: 0; box-shadow: 0 1px 2px rgba(0,0,0,0.15);"></span>
-                  <strong style="color: #0f172a; font-size: 12px; font-weight: 800; letter-spacing: -0.01em;">${codeBadge} ${c.name}</strong>
-                </div>
-                <div style="font-size: 11px; font-weight: 600; color: #334155; line-height: 1.35; margin-bottom: 5px; word-break: break-word;">${name}</div>
-                <div style="font-size: 10px; color: #475569; padding-top: 5px; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center;">
-                  <span style="font-weight: 700; color: ${c.category === 'lindung' ? '#047857' : '#0284c7'};">${c.category === 'lindung' ? '🛡️ Kawasan Lindung' : '🌾 Kawasan Budi Daya'}</span>
-                  <span style="font-weight: 700; color: #64748b; font-family: monospace;">${luas}</span>
-                </div>
-              </div>`,
-              { sticky: true }
-            );
-
-            l.on('click', (e) => {
-              L.DomEvent.stopPropagation(e);
-              soundEffects.playClick();
-              const rawKode = p.kode_zona || p.KODE_ZONA || p.KODE || p.kode || p.zona || p.ZONA || c.code;
-              const aturan = getAturanZonasi(rawKode);
-              const isLindung = aturan.category === 'Kawasan Lindung';
-              const isKonservasi =
-                aturan.kodeZona === 'HL' ||
-                aturan.kodeZona === 'SP' ||
-                aturan.kodeZona === 'EM' ||
-                aturan.kodeZona === 'SPS' ||
-                aturan.kodeZona === 'CB';
-              const statusVal: 'SESUAI' | 'BERSYARAT' | 'TIDAK_DIIZINKAN' = isKonservasi ? 'BERSYARAT' : isLindung ? 'BERSYARAT' : 'SESUAI';
-              const statusLabelVal = isLindung
-                ? 'Pemanfaatan Bersyarat Ketat (Kawasan Lindung Perda 10/2021)'
-                : 'Sesuai Arahan RTRW Kab. Purworejo';
-
-              if (inspectionMarkerRef.current) {
-                inspectionMarkerRef.current.setLatLng(e.latlng);
-              } else if (mapInstanceRef.current) {
-                const marker = L.marker(e.latlng, { icon: createPinIcon(aturan.color || '#2563eb') }).addTo(mapInstanceRef.current);
-                inspectionMarkerRef.current = marker;
-              }
-
-              setSelectedItr({
-                lat: Number(e.latlng.lat.toFixed(5)),
-                lng: Number(e.latlng.lng.toFixed(5)),
-                kecamatanName: p.WADMKC || p.KECAMATAN || 'Kabupaten Purworejo',
-                kodeWilayah: aturan.kodeZona,
-                luasKm2: p.LUASHA ? Number((Number(p.LUASHA) / 100).toFixed(2)) : undefined,
-                zoneCode: aturan.kodeZona,
-                zoneName: aturan.namaKawasan,
-                category: aturan.category,
-                status: statusVal,
-                statusLabel: statusLabelVal,
-                kdbMax: aturan.intensitasBangunan?.kdbMax ?? (isLindung ? 0 : 60),
-                klbMax: aturan.intensitasBangunan?.klbMax ?? (isLindung ? 0 : 2.0),
-                kdhMin: aturan.intensitasBangunan?.kdhMin ?? (isLindung ? 90 : 20),
-                gsbMin: aturan.intensitasBangunan?.gsbMin ?? 5,
-                description: `${aturan.namaKawasan} (${aturan.luasTotal} - ${aturan.rujukanLuas}). Ketentuan pemanfaatan: ${aturan.rujukanPemanfaatan}.`,
-                permitRecommendations: aturan.ketentuanPemanfaatan.diperbolehkan || [],
-                aturan: aturan,
-                polygonProps: p,
-                isOutsideBoneBolango: false
-              });
-              setActiveDrawer(null);
-            });
-          }
-        });
-        polaRuangLayerRef.current = layer;
-        const nextCounts: Record<string, number> = {};
-        for (const f of data.features) {
-          const classified = classifyPolaRuangFeature(f);
-          nextCounts[classified.code] = (nextCounts[classified.code] || 0) + 1;
-          if (classified.subCode) {
-            nextCounts[classified.subCode] = (nextCounts[classified.subCode] || 0) + 1;
-          }
+        if (polaRuangLayerRef.current && mapInstanceRef.current?.hasLayer(polaRuangLayerRef.current)) {
+          mapInstanceRef.current.removeLayer(polaRuangLayerRef.current);
         }
+        const { layer, nextCounts, totalFeatures } = createPolaRuangGeoJsonLayer(data);
+        polaRuangLayerRef.current = layer;
         setPolaRuangCounts(nextCounts);
+        setPolaRuangTotalFeatures(totalFeatures);
         setIsPolaRuangLoaded(true);
         setPolaRuangFileName('pola_ruang.json');
       })
@@ -1211,76 +1267,20 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
     reader.onload = (event) => {
       try {
         const parsed = JSON.parse(event.target?.result as string);
+        if (!parsed || !Array.isArray(parsed.features) || parsed.features.length === 0) {
+          setUploadError('File JSON Pola Ruang kosong atau tidak memiliki fitur GeoJSON.');
+          return;
+        }
         if (polaRuangLayerRef.current && currentMap.hasLayer(polaRuangLayerRef.current)) {
           currentMap.removeLayer(polaRuangLayerRef.current);
         }
-        const layer = L.geoJSON(parsed, {
-          style: (feature) => getPolaRuangFeatureStyle(feature, polaRuangOpacity),
-          onEachFeature: (feature, l) => {
-            const p = feature?.properties || {};
-            const c = classifyPolaRuangFeature(feature);
-            const name = p.NAMOBJ || p.ZONA || c.name;
-            const codeBadge = `[${c.code}${c.subCode ? ` / ${c.subCode}` : ''}]`;
-            l.bindTooltip(
-              `<div style="font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif; font-size: 11.5px; min-width: 195px; color: #0f172a; padding: 2px;">
-                <div style="display: flex; align-items: center; gap: 7px; margin-bottom: 5px;">
-                  <span style="display: inline-block; width: 13px; height: 13px; border-radius: 3px; background-color: ${c.color}; border: 1.5px solid ${c.borderColor && c.borderColor !== 'transparent' ? c.borderColor : 'rgba(15,23,42,0.28)'}; flex-shrink: 0; box-shadow: 0 1px 2px rgba(0,0,0,0.15);"></span>
-                  <strong style="color: #0f172a; font-size: 12px; font-weight: 800; letter-spacing: -0.01em;">${codeBadge} ${c.name}</strong>
-                </div>
-                <div style="font-size: 11px; font-weight: 600; color: #334155; line-height: 1.35; margin-bottom: 5px; word-break: break-word;">${name}</div>
-                <div style="font-size: 10px; color: #475569; padding-top: 5px; border-top: 1px solid #e2e8f0;">
-                  <span style="font-weight: 700; color: ${c.category === 'lindung' ? '#047857' : '#0284c7'};">${c.category === 'lindung' ? '🛡️ Kawasan Lindung' : '🌾 Kawasan Budi Daya'}</span>
-                </div>
-              </div>`,
-              { sticky: true }
-            );
-
-            l.on('click', (e) => {
-              L.DomEvent.stopPropagation(e);
-              soundEffects.playClick();
-              const rawKode = p.kode_zona || p.KODE_ZONA || p.KODE || p.kode || p.zona || p.ZONA || c.code;
-              const aturan = getAturanZonasi(rawKode);
-              const isLindung = aturan.category === 'Kawasan Lindung';
-              const statusVal: 'SESUAI' | 'BERSYARAT' | 'TIDAK_DIIZINKAN' = isLindung ? 'BERSYARAT' : 'SESUAI';
-              const statusLabelVal = isLindung
-                ? 'Pemanfaatan Bersyarat Ketat (Kawasan Lindung Perda 10/2021)'
-                : 'Sesuai Arahan RTRW Kab. Purworejo';
-
-              if (inspectionMarkerRef.current) {
-                inspectionMarkerRef.current.setLatLng(e.latlng);
-              } else if (mapInstanceRef.current) {
-                const marker = L.marker(e.latlng, { icon: createPinIcon(aturan.color || '#2563eb') }).addTo(mapInstanceRef.current);
-                inspectionMarkerRef.current = marker;
-              }
-
-              setSelectedItr({
-                lat: Number(e.latlng.lat.toFixed(5)),
-                lng: Number(e.latlng.lng.toFixed(5)),
-                kecamatanName: p.WADMKC || p.KECAMATAN || 'Kabupaten Purworejo',
-                kodeWilayah: aturan.kodeZona,
-                luasKm2: p.LUASHA ? Number((Number(p.LUASHA) / 100).toFixed(2)) : undefined,
-                zoneCode: aturan.kodeZona,
-                zoneName: aturan.namaKawasan,
-                category: aturan.category,
-                status: statusVal,
-                statusLabel: statusLabelVal,
-                kdbMax: aturan.intensitasBangunan?.kdbMax ?? (isLindung ? 0 : 60),
-                klbMax: aturan.intensitasBangunan?.klbMax ?? (isLindung ? 0 : 2.0),
-                kdhMin: aturan.intensitasBangunan?.kdhMin ?? (isLindung ? 90 : 20),
-                gsbMin: aturan.intensitasBangunan?.gsbMin ?? 5,
-                description: `${aturan.namaKawasan} (${aturan.luasTotal} - ${aturan.rujukanLuas}). Ketentuan pemanfaatan: ${aturan.rujukanPemanfaatan}.`,
-                permitRecommendations: aturan.ketentuanPemanfaatan.diperbolehkan || [],
-                aturan: aturan,
-                polygonProps: p,
-                isOutsideBoneBolango: false
-              });
-              setActiveDrawer(null);
-            });
-          }
-        });
+        const { layer, nextCounts, totalFeatures } = createPolaRuangGeoJsonLayer(parsed);
         polaRuangLayerRef.current = layer;
         layer.addTo(currentMap);
+        layer.bringToFront();
         currentMap.fitBounds(layer.getBounds(), { padding: [30, 30] });
+        setPolaRuangCounts(nextCounts);
+        setPolaRuangTotalFeatures(totalFeatures);
         setIsPolaRuangLoaded(true);
         setShowPolaRuang(true);
         setPolaRuangFileName(file.name);
@@ -1438,85 +1438,7 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
     });
   };
 
-  const handleOutsideAreaClick = (latlng: L.LatLng, map: L.Map) => {
-    if (inspectionMarkerRef.current) {
-      inspectionMarkerRef.current.setLatLng(latlng);
-    } else {
-      const marker = L.marker(latlng, { icon: createPinIcon('#64748b') }).addTo(map);
-      inspectionMarkerRef.current = marker;
-    }
-
-    setSelectedItr({
-      lat: Number(latlng.lat.toFixed(5)),
-      lng: Number(latlng.lng.toFixed(5)),
-      kecamatanName: 'Di Luar Kabupaten Purworejo',
-      zoneCode: 'LUAR-WILAYAH',
-      zoneName: 'Di Luar Batas Administrasi Purworejo',
-      category: 'Luar Yurisdiksi',
-      status: 'TIDAK_DIIZINKAN',
-      statusLabel: 'Di Luar Cakupan Perda RTRW Purworejo',
-      kdbMax: 0,
-      klbMax: 0,
-      kdhMin: 0,
-      gsbMin: 0,
-      description: 'Titik di luar wilayah hukum 16 kecamatan Kabupaten Purworejo.',
-      permitRecommendations: ['Konsultasikan dengan Dinas PUPR / DPMPTSP Pemda Terkait'],
-      isOutsideBoneBolango: true
-    });
-  };
-
-  const handleGeoJsonFeatureClick = (
-    feature: any,
-    latlng: L.LatLng,
-    layer: L.Polygon,
-    map: L.Map
-  ) => {
-    const props = feature.properties || {};
-    const initialProps = extractAdminFeatureProps(props);
-    const preset = findMatchingKecamatanPreset(initialProps.admName);
-    const { admName, areaKm2, pcode } = extractAdminFeatureProps(props, preset);
-    setSelectedKecamatanName(admName);
-
-    const safeLatLng = latlng || layer.getBounds().getCenter();
-    if (inspectionMarkerRef.current) {
-      inspectionMarkerRef.current.setLatLng(safeLatLng);
-    } else {
-      const marker = L.marker(safeLatLng, { icon: createPinIcon('#2563eb') }).addTo(map);
-      inspectionMarkerRef.current = marker;
-    }
-
-    const rawZone = props.kode_zona || props.KODE_ZONA || preset.zoneCode;
-    const aturan = getAturanZonasi(rawZone);
-    const isConditional = preset.zoneCode === 'P-1' || aturan.category === 'Kawasan Lindung';
-
-    setSelectedItr({
-      lat: Number(safeLatLng.lat.toFixed(5)),
-      lng: Number(safeLatLng.lng.toFixed(5)),
-      kecamatanName: `Kecamatan ${admName}`,
-      kodeWilayah: pcode,
-      luasKm2: areaKm2 ?? preset.areaKm2,
-      zoneCode: aturan.kodeZona,
-      zoneName: aturan.namaKawasan,
-      category: aturan.category,
-      status: isConditional ? 'BERSYARAT' : 'SESUAI',
-      statusLabel: isConditional
-        ? 'Diizinkan Bersyarat (KP2B / Kawasan Lindung)'
-        : 'Dapat Diterbitkan ITR (Diizinkan)',
-      kdbMax: aturan.intensitasBangunan?.kdbMax ?? preset.kdbMax,
-      klbMax: aturan.intensitasBangunan?.klbMax ?? preset.klbMax,
-      kdhMin: aturan.intensitasBangunan?.kdhMin ?? preset.kdhMin,
-      gsbMin: aturan.intensitasBangunan?.gsbMin ?? preset.gsbMin,
-      description: `${aturan.namaKawasan} (${aturan.luasTotal} - ${aturan.rujukanLuas}). ${preset.summary}`,
-      permitRecommendations: aturan.ketentuanPemanfaatan.diperbolehkan || [
-        'Konfirmasi KKPR Otomatis',
-        'Persetujuan Bangunan Gedung (PBG)'
-      ],
-      aturan: aturan,
-      polygonProps: props,
-      isOutsideBoneBolango: false
-    });
-    setActiveDrawer(null);
-  };
+  // Administrasi layer clicks no longer open Panel Informasi Zonasi.
 
   const createPinIcon = (color: string) => {
     return L.divIcon({
@@ -1657,7 +1579,11 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
                 WebGIS Tata Ruang &bull; <span className="text-blue-600 font-extrabold">Purworejo</span>
               </h1>
               <span className="text-[10px] text-slate-500 font-medium">
-                Peta Administrasi &bull; Perda No. 10 Tahun 2021
+                {showPolaRuang || mapTheme === 'pola_ruang'
+                  ? 'Peta Pola Ruang & Administrasi'
+                  : mapTheme === 'struktur_ruang'
+                  ? 'Peta Struktur Ruang'
+                  : 'Peta Administrasi'} &bull; Perda No. 10 Tahun 2021
               </span>
             </div>
           </div>
@@ -1991,19 +1917,39 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
                   )}
                 </div>
 
-                <div className="text-[11.5px] text-slate-800 pt-1 border-t border-slate-100">
-                  <strong>Lokasi:</strong>{' '}
-                  <span className="text-slate-700 leading-relaxed">
-                    {selectedItr.aturan?.lokasi || selectedItr.kecamatanName}
-                  </span>
+                <div className="text-[11.5px] text-slate-800 pt-1 border-t border-slate-100 space-y-1">
+                  <div>
+                    <strong>Wilayah:</strong>{' '}
+                    <span className="font-semibold text-slate-900">{selectedItr.kecamatanName}</span>
+                  </div>
+                  {selectedItr.polygonProps?.NAMOBJ && (
+                    <div>
+                      <strong>Zona Spasial:</strong>{' '}
+                      <span className="text-slate-700">
+                        {selectedItr.polygonProps.kode_zona ? `[${selectedItr.polygonProps.kode_zona}] ` : ''}
+                        {selectedItr.polygonProps.NAMOBJ}
+                      </span>
+                    </div>
+                  )}
+                  <div>
+                    <strong>Sebaran Kawasan:</strong>{' '}
+                    <span className="text-slate-700 leading-relaxed">
+                      {selectedItr.aturan?.lokasi || selectedItr.kecamatanName}
+                    </span>
+                  </div>
                 </div>
 
                 {/* Detail Poligon Spasial yang Diklik */}
-                <div className="bg-slate-50 rounded-xl p-2.5 text-[10.5px] font-mono text-slate-600 border border-slate-200/80 flex items-center justify-between">
+                <div className="bg-slate-50 rounded-xl p-2.5 text-[10.5px] font-mono text-slate-600 border border-slate-200/80 flex items-center justify-between gap-2 flex-wrap">
                   <div>
                     <strong>Titik Koordinat:</strong> {Math.abs(selectedItr.lat)}&deg; {selectedItr.lat < 0 ? 'S' : 'N'}, {selectedItr.lng}&deg; E
                   </div>
-                  {selectedItr.luasKm2 ? (
+                  {selectedItr.polygonProps?.LUASHA ? (
+                    <div>
+                      <strong>Luas Poligon:</strong>{' '}
+                      {Number(selectedItr.polygonProps.LUASHA).toLocaleString('id-ID', { maximumFractionDigits: 2 })} Ha
+                    </div>
+                  ) : selectedItr.luasKm2 ? (
                     <div>
                       <strong>Luas Poligon:</strong> {selectedItr.luasKm2} km²
                     </div>
@@ -2317,9 +2263,13 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
                           title="Transparansi Layer Pola Ruang"
                         />
                         <span className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded ${
-                          isPolaRuangLoaded ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'
+                          isPolaRuangLoaded
+                            ? showPolaRuang
+                              ? 'bg-emerald-100 text-emerald-700'
+                              : 'bg-slate-200 text-slate-700'
+                            : 'bg-amber-100 text-amber-700'
                         }`}>
-                          {isPolaRuangLoaded ? 'Aktif' : 'Menunggu GeoJSON'}
+                          {isPolaRuangLoaded ? (showPolaRuang ? 'Aktif' : 'Siap') : 'Memuat GeoJSON'}
                         </span>
                       </div>
                     </div>
@@ -2343,8 +2293,10 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
 
                       {/* File Upload Trigger for Pola Ruang */}
                       <div className="pt-1.5 flex items-center justify-between">
-                        <span className="text-[10px] text-slate-500 font-mono truncate max-w-[170px]">
-                          {isPolaRuangLoaded ? polaRuangFileName : 'pola_ruang.json'}
+                        <span className="text-[10px] text-slate-500 font-mono truncate max-w-[190px]">
+                          {isPolaRuangLoaded
+                            ? `${polaRuangFileName}${polaRuangTotalFeatures ? ` (${polaRuangTotalFeatures} zona)` : ''}`
+                            : 'pola_ruang.json'}
                         </span>
                         <label className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold cursor-pointer transition-colors shadow-2xs">
                           <UploadCloud className="w-3 h-3" />
@@ -3431,6 +3383,8 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
                     onClick={() => {
                       soundEffects.playClick();
                       setMapTheme('administrasi');
+                      setShowPolaRuang(false);
+                      setActiveLegendSubtab('administrasi');
                     }}
                     className={`p-3.5 rounded-2xl border transition-all cursor-pointer ${
                       mapTheme === 'administrasi'
@@ -3485,6 +3439,8 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
                     onClick={() => {
                       soundEffects.playClick();
                       setMapTheme('struktur_ruang');
+                      setShowStrukturRuang(true);
+                      setActiveLegendSubtab('struktur_ruang');
                     }}
                     className={`p-3.5 rounded-2xl border transition-all cursor-pointer ${
                       mapTheme === 'struktur_ruang'
