@@ -370,6 +370,7 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
   const uploadedLayerRef = useRef<L.GeoJSON | null>(null);
 
   const geoJsonLayerRef = useRef<L.GeoJSON | null>(null);
+  const desaGeoJsonLayerRef = useRef<L.GeoJSON | null>(null);
   const capitalsLayerGroupRef = useRef<L.LayerGroup | null>(null);
   const tileLayerRef = useRef<L.TileLayer | null>(null);
   const kecamatanLayersMapRef = useRef<Map<string, L.Path>>(new Map());
@@ -383,13 +384,12 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
   const [mapTheme, setMapTheme] = useState<MapTheme>('administrasi');
   const [selectedBasemap, setSelectedBasemap] = useState<'osm' | 'satelit' | 'positron' | 'topo'>('osm');
 
-  // Layer Controls State (matching Image 2)
+  // Layer Controls State (Administrasi: Batas Desa & Batas Kecamatan)
   const [showAdministrasi, setShowAdministrasi] = useState<boolean>(true);
   const [adminOpacity, setAdminOpacity] = useState<number>(0.75);
-  const [showBatasProvinsi, setShowBatasProvinsi] = useState<boolean>(true);
-  const [showBatasKabupaten, setShowBatasKabupaten] = useState<boolean>(true);
+  const [showBatasDesa, setShowBatasDesa] = useState<boolean>(true);
   const [showBatasKecamatan, setShowBatasKecamatan] = useState<boolean>(true);
-  const [showCapitals, setShowCapitals] = useState<boolean>(true);
+  const [isAdminLayersLoaded, setIsAdminLayersLoaded] = useState<boolean>(false);
 
   // Pola Ruang Layer State
   const [showPolaRuang, setShowPolaRuang] = useState<boolean>(false);
@@ -458,12 +458,23 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
 
     const color = getKecamatanColor(admName);
     return {
-      color: '#000000',
-      weight: showBatasKecamatan ? 1.2 : 0,
-      dashArray: '4, 4',
+      color: '#0f172a',
+      weight: 1.6,
+      dashArray: '',
       opacity: 0.85,
       fillColor: color,
       fillOpacity: adminOpacity
+    };
+  };
+
+  const getDesaFeatureStyle = (): L.PathOptions => {
+    return {
+      color: '#1e293b',
+      weight: 1.1,
+      dashArray: '4, 4',
+      opacity: Math.min(1, adminOpacity + 0.15),
+      fillColor: '#ffffff',
+      fillOpacity: 0
     };
   };
 
@@ -522,77 +533,136 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
         console.warn('Masking Purworejo belum termuat:', err);
       });
 
-    // Load 16 Kecamatan Purworejo GeoJSON (prefer official batas_administrasi_lengkap.json)
+    // Load Batas Administrasi Kecamatan & Batas Administrasi Desa langsung dari GitHub
+    const ADMIN_DESA_GITHUB_URL =
+      'https://raw.githubusercontent.com/rdtrprojo123-glitch/SinTaru_Studio2/main/public/Adm_Desa_AR.json';
+    const ADMIN_KEC_GITHUB_URL =
+      'https://raw.githubusercontent.com/rdtrprojo123-glitch/SinTaru_Studio2/main/public/Adm_Kec_AR.json';
+
     const loadAdminGeoJson = async () => {
       const tryFetch = async (url: string) => {
-        const res = await fetch(url);
-        if (!res.ok) return null;
-        const ct = res.headers.get('content-type') || '';
-        if (!ct.includes('json')) return null;
-        const parsed = await res.json();
-        return parsed && Array.isArray(parsed.features) && parsed.features.length > 0 ? parsed : null;
+        try {
+          const res = await fetch(url);
+          if (!res.ok) return null;
+          const text = await res.text();
+          const parsed = JSON.parse(text);
+          return parsed && Array.isArray(parsed.features) && parsed.features.length > 0 ? parsed : null;
+        } catch {
+          return null;
+        }
       };
 
-      const geoData =
-        (await tryFetch('/batas_administrasi_lengkap.json')) ||
-        (await tryFetch('/batas_administrasi_lengkap.geojson'));
+      const [kecData, desaData] = await Promise.all([
+        tryFetch(ADMIN_KEC_GITHUB_URL).then((d) => d || tryFetch('/Adm_Kec_AR.json')),
+        tryFetch(ADMIN_DESA_GITHUB_URL).then((d) => d || tryFetch('/Adm_Desa_AR.json')),
+      ]);
 
-      if (!geoData) {
+      if (!kecData && !desaData) {
         map.fitBounds(purworejoBounds, { padding: [25, 25] });
         return;
       }
 
-      const geoLayer = L.geoJSON(geoData, {
-        style: (feature) => getAdminFeatureStyle(feature),
-        onEachFeature: (feature, layer) => {
-          const { admName, areaLabel, pcode } = extractAdminFeatureProps(feature.properties);
-          const hexColor = getKecamatanColor(admName);
+      if (kecData) {
+        const kecLayer = L.geoJSON(kecData, {
+          style: (feature) => getAdminFeatureStyle(feature),
+          onEachFeature: (feature, layer) => {
+            const { admName, areaLabel, pcode } = extractAdminFeatureProps(feature.properties);
+            const hexColor = getKecamatanColor(admName);
 
-          kecamatanLayersMapRef.current.set(admName, layer as L.Path);
+            kecamatanLayersMapRef.current.set(admName, layer as L.Path);
 
-          layer.bindTooltip(
-            `<div style="font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif; padding: 4px 6px; min-width: 170px; color: #0f172a;">
-              <div style="display: flex; align-items: center; gap: 7px; margin-bottom: 4px;">
-                <span style="display: inline-block; width: 12px; height: 12px; border-radius: 3px; background-color: ${hexColor}; border: 1.5px solid #0f172a; flex-shrink: 0; box-shadow: 0 1px 2px rgba(0,0,0,0.15);"></span>
-                <strong style="color: #0f172a; font-size: 12px; font-weight: 800; letter-spacing: -0.01em;">Kecamatan ${admName}</strong>
-              </div>
-              <div style="color: #475569; font-size: 10.5px; line-height: 1.35; padding-top: 3px; border-top: 1px solid #f1f5f9; display: flex; justify-content: space-between; gap: 8px;">
-                <span>Kode: <strong style="color: #0f172a;">${pcode || '-'}</strong></span>
-                <span style="font-weight: 600; color: #2563eb;">${areaLabel}</span>
-              </div>
-            </div>`,
-            { sticky: true }
-          );
+            layer.bindTooltip(
+              `<div style="font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif; padding: 4px 6px; min-width: 170px; color: #0f172a;">
+                <div style="display: flex; align-items: center; gap: 7px; margin-bottom: 4px;">
+                  <span style="display: inline-block; width: 12px; height: 12px; border-radius: 3px; background-color: ${hexColor}; border: 1.5px solid #0f172a; flex-shrink: 0; box-shadow: 0 1px 2px rgba(0,0,0,0.15);"></span>
+                  <strong style="color: #0f172a; font-size: 12px; font-weight: 800; letter-spacing: -0.01em;">Kecamatan ${admName}</strong>
+                </div>
+                <div style="color: #475569; font-size: 10.5px; line-height: 1.35; padding-top: 3px; border-top: 1px solid #f1f5f9; display: flex; justify-content: space-between; gap: 8px;">
+                  <span>Kode: <strong style="color: #0f172a;">${pcode || '-'}</strong></span>
+                  <span style="font-weight: 600; color: #2563eb;">${areaLabel}</span>
+                </div>
+              </div>`,
+              { sticky: true }
+            );
 
-          layer.on({
-            mouseover: (e) => {
-              const target = e.target;
-              target.setStyle({
-                weight: 2.5,
-                color: '#000000',
-                dashArray: '',
-                fillOpacity: 0.9
-              });
-            },
-            mouseout: (e) => {
-              geoLayer.resetStyle(e.target);
-            },
-            click: (e) => {
-              L.DomEvent.stopPropagation(e);
-              soundEffects.playClick();
-              const targetLatLng = e.latlng || (layer as L.Polygon).getBounds().getCenter();
-              handleGeoJsonFeatureClick(feature, targetLatLng, layer as L.Polygon, map);
-            }
-          });
-        }
-      }).addTo(map);
+            layer.on({
+              mouseover: (e) => {
+                const target = e.target;
+                target.setStyle({
+                  weight: 2.5,
+                  color: '#000000',
+                  dashArray: '',
+                  fillOpacity: 0.9
+                });
+              },
+              mouseout: (e) => {
+                kecLayer.resetStyle(e.target);
+              },
+              click: (e) => {
+                L.DomEvent.stopPropagation(e);
+                soundEffects.playClick();
+                const targetLatLng = e.latlng || (layer as L.Polygon).getBounds().getCenter();
+                handleGeoJsonFeatureClick(feature, targetLatLng, layer as L.Polygon, map);
+              }
+            });
+          }
+        }).addTo(map);
 
-      geoJsonLayerRef.current = geoLayer;
-      if (geoLayer.getLayers().length > 0) {
-        map.fitBounds(geoLayer.getBounds(), { padding: [25, 25] });
+        geoJsonLayerRef.current = kecLayer;
+      }
+
+      if (desaData) {
+        const desaLayer = L.geoJSON(desaData, {
+          style: () => getDesaFeatureStyle(),
+          onEachFeature: (feature, layer) => {
+            const p = feature?.properties || {};
+            const { admName, pcode } = extractAdminFeatureProps(p);
+            const desaName = p.WADMKD || p.NAMOBJ || p.DESA || `Desa #${pcode}`;
+
+            layer.bindTooltip(
+              `<div style="font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif; padding: 3px 6px; min-width: 155px; color: #0f172a;">
+                <strong style="color: #0f172a; font-size: 11.5px; font-weight: 800; display: block;">Batas Administrasi Desa</strong>
+                <div style="color: #475569; font-size: 10.5px; margin-top: 2px;">
+                  ${desaName} &bull; Kec. <strong style="color: #0f172a;">${admName}</strong>
+                </div>
+              </div>`,
+              { sticky: true }
+            );
+
+            layer.on({
+              mouseover: (e) => {
+                const target = e.target;
+                target.setStyle({
+                  weight: 2,
+                  color: '#0f172a',
+                  dashArray: '4, 4',
+                  fillOpacity: 0.14
+                });
+              },
+              mouseout: (e) => {
+                desaLayer.resetStyle(e.target);
+              },
+              click: (e) => {
+                L.DomEvent.stopPropagation(e);
+                soundEffects.playClick();
+                const targetLatLng = e.latlng || (layer as L.Polygon).getBounds().getCenter();
+                handleGeoJsonFeatureClick(feature, targetLatLng, layer as L.Polygon, map);
+              }
+            });
+          }
+        }).addTo(map);
+
+        desaGeoJsonLayerRef.current = desaLayer;
+        desaLayer.bringToFront();
+      }
+
+      const fitTarget = geoJsonLayerRef.current || desaGeoJsonLayerRef.current;
+      if (fitTarget && fitTarget.getLayers().length > 0) {
+        map.fitBounds(fitTarget.getBounds(), { padding: [25, 25] });
       } else {
         map.fitBounds(purworejoBounds, { padding: [25, 25] });
       }
+      setIsAdminLayersLoaded(true);
     };
 
     loadAdminGeoJson().catch((err) => {
@@ -618,29 +688,52 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
     };
   }, []);
 
-  // Update styles when Theme or Opacity changes
+  // Update styles & visibility for Batas Administrasi Kecamatan & Desa
   useEffect(() => {
-    if (!geoJsonLayerRef.current) return;
+    const map = mapInstanceRef.current;
+    if (!map) return;
 
-    if (!showAdministrasi) {
-      if (mapInstanceRef.current && mapInstanceRef.current.hasLayer(geoJsonLayerRef.current)) {
-        mapInstanceRef.current.removeLayer(geoJsonLayerRef.current);
-      }
-      return;
-    } else {
-      if (mapInstanceRef.current && !mapInstanceRef.current.hasLayer(geoJsonLayerRef.current)) {
-        geoJsonLayerRef.current.addTo(mapInstanceRef.current);
+    if (geoJsonLayerRef.current) {
+      if (!showAdministrasi || !showBatasKecamatan) {
+        if (map.hasLayer(geoJsonLayerRef.current)) {
+          map.removeLayer(geoJsonLayerRef.current);
+        }
+      } else {
+        if (!map.hasLayer(geoJsonLayerRef.current)) {
+          geoJsonLayerRef.current.addTo(map);
+        }
+        geoJsonLayerRef.current.options.style = (feature) => getAdminFeatureStyle(feature);
+        geoJsonLayerRef.current.setStyle((feature) => getAdminFeatureStyle(feature));
       }
     }
 
-    geoJsonLayerRef.current.options.style = (feature) => getAdminFeatureStyle(feature);
-    geoJsonLayerRef.current.setStyle((feature) => getAdminFeatureStyle(feature));
-  }, [mapTheme, showAdministrasi, adminOpacity, showBatasKecamatan]);
+    if (desaGeoJsonLayerRef.current) {
+      if (!showAdministrasi || !showBatasDesa) {
+        if (map.hasLayer(desaGeoJsonLayerRef.current)) {
+          map.removeLayer(desaGeoJsonLayerRef.current);
+        }
+      } else {
+        if (!map.hasLayer(desaGeoJsonLayerRef.current)) {
+          desaGeoJsonLayerRef.current.addTo(map);
+        }
+        desaGeoJsonLayerRef.current.options.style = () => getDesaFeatureStyle();
+        desaGeoJsonLayerRef.current.setStyle(() => getDesaFeatureStyle());
+        desaGeoJsonLayerRef.current.bringToFront();
+      }
+    }
 
-  // Update Capitals Visibility
+    if (polaRuangLayerRef.current && map.hasLayer(polaRuangLayerRef.current)) {
+      polaRuangLayerRef.current.bringToFront();
+    }
+    if (strukturRuangLayerRef.current && map.hasLayer(strukturRuangLayerRef.current)) {
+      strukturRuangLayerRef.current.bringToFront();
+    }
+  }, [mapTheme, showAdministrasi, adminOpacity, showBatasDesa, showBatasKecamatan, isAdminLayersLoaded]);
+
+  // Update Capitals Visibility tied to Administrasi Kecamatan
   useEffect(() => {
     if (!capitalsLayerGroupRef.current || !mapInstanceRef.current) return;
-    if (showCapitals) {
+    if (showAdministrasi && showBatasKecamatan) {
       if (!mapInstanceRef.current.hasLayer(capitalsLayerGroupRef.current)) {
         capitalsLayerGroupRef.current.addTo(mapInstanceRef.current);
       }
@@ -649,7 +742,7 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
         mapInstanceRef.current.removeLayer(capitalsLayerGroupRef.current);
       }
     }
-  }, [showCapitals]);
+  }, [showAdministrasi, showBatasKecamatan]);
 
   // Pola Ruang Layer Visibility & Opacity Effect
   useEffect(() => {
@@ -2122,14 +2215,22 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
                  ================================================================= */}
               {activeDrawer === 'layer' && (
                 <div className="space-y-4 text-xs font-sans">
-                  {/* Card 1: Administrasi with Sub-layers */}
+                  {/* Card 1: Administrasi (Simplified: Batas Desa & Batas Kecamatan) */}
                   <div className="bg-slate-50 rounded-2xl border border-slate-200 p-3.5 space-y-3">
                     <div className="flex items-center justify-between">
                       <label className="flex items-center gap-2 cursor-pointer font-bold text-slate-900 text-sm">
                         <input
                           type="checkbox"
                           checked={showAdministrasi}
-                          onChange={(e) => setShowAdministrasi(e.target.checked)}
+                          onChange={(e) => {
+                            const checked = e.target.checked;
+                            setShowAdministrasi(checked);
+                            if (checked && !showBatasDesa && !showBatasKecamatan) {
+                              setShowBatasDesa(true);
+                              setShowBatasKecamatan(true);
+                            }
+                            soundEffects.playClick();
+                          }}
                           className="w-4 h-4 rounded text-blue-600 focus:ring-blue-500 cursor-pointer"
                         />
                         <span>Administrasi</span>
@@ -2145,76 +2246,46 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
                           className="w-16 h-1.5 bg-slate-300 rounded-lg appearance-none cursor-pointer accent-blue-600"
                           title="Transparansi Layer"
                         />
-                        <span className="text-[10px] text-slate-500 font-mono">6 layer</span>
+                        <span className="text-[10px] text-slate-500 font-mono">2 layer</span>
                       </div>
                     </div>
 
-                    {/* Sub-layers checklist (Exact replica of Image 2) */}
+                    {/* Sub-layers checklist */}
                     <div className="pl-6 space-y-2.5 pt-1 border-t border-slate-200/80">
-
                       <div className="flex items-center justify-between text-slate-700">
                         <label className="flex items-center gap-2 cursor-pointer">
                           <input
                             type="checkbox"
-                            checked={showBatasProvinsi}
-                            onChange={(e) => setShowBatasProvinsi(e.target.checked)}
+                            checked={showAdministrasi && showBatasDesa}
+                            onChange={(e) => {
+                              const checked = e.target.checked;
+                              setShowBatasDesa(checked);
+                              if (checked && !showAdministrasi) setShowAdministrasi(true);
+                              soundEffects.playClick();
+                            }}
                             className="w-3.5 h-3.5 rounded text-blue-600"
                           />
-                          <span>Batas Provinsi</span>
+                          <span>Batas administrasi desa (Putus-putus)</span>
                         </label>
-                        <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+                        <span className="w-5 border-t-2 border-dashed border-slate-600 shrink-0" aria-hidden="true" />
                       </div>
 
                       <div className="flex items-center justify-between text-slate-700">
                         <label className="flex items-center gap-2 cursor-pointer">
                           <input
                             type="checkbox"
-                            checked={showBatasKabupaten}
-                            onChange={(e) => setShowBatasKabupaten(e.target.checked)}
+                            checked={showAdministrasi && showBatasKecamatan}
+                            onChange={(e) => {
+                              const checked = e.target.checked;
+                              setShowBatasKecamatan(checked);
+                              if (checked && !showAdministrasi) setShowAdministrasi(true);
+                              soundEffects.playClick();
+                            }}
                             className="w-3.5 h-3.5 rounded text-blue-600"
                           />
-                          <span>Batas Kabupaten</span>
+                          <span>Batas administrasi Kecamatan</span>
                         </label>
-                        <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
-                      </div>
-
-                      <div className="flex items-center justify-between text-slate-700">
-                        <label className="flex items-center gap-2 cursor-pointer">
-                          <input
-                            type="checkbox"
-                            checked={showBatasKecamatan}
-                            onChange={(e) => setShowBatasKecamatan(e.target.checked)}
-                            className="w-3.5 h-3.5 rounded text-blue-600"
-                          />
-                          <span>Batas Kecamatan (Putus-putus)</span>
-                        </label>
-                        <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
-                      </div>
-
-                      <div className="flex items-center justify-between text-slate-700">
-                        <label className="flex items-center gap-2 cursor-pointer">
-                          <input
-                            type="checkbox"
-                            checked={showAdministrasi}
-                            onChange={(e) => setShowAdministrasi(e.target.checked)}
-                            className="w-3.5 h-3.5 rounded text-blue-600"
-                          />
-                          <span>Administrasi 16 Kecamatan</span>
-                        </label>
-                        <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
-                      </div>
-
-                      <div className="flex items-center justify-between text-slate-700">
-                        <label className="flex items-center gap-2 cursor-pointer">
-                          <input
-                            type="checkbox"
-                            checked={showCapitals}
-                            onChange={(e) => setShowCapitals(e.target.checked)}
-                            className="w-3.5 h-3.5 rounded text-blue-600"
-                          />
-                          <span>Ibu Kota Purworejo & Kecamatan</span>
-                        </label>
-                        <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+                        <span className="w-5 border-t-2 border-slate-900 shrink-0" aria-hidden="true" />
                       </div>
                     </div>
                   </div>
@@ -2457,21 +2528,15 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
                         <ul className="space-y-2 text-[11px] text-slate-800">
                           <li className="flex items-center gap-2.5">
                             <svg className="w-9 h-3 shrink-0" viewBox="0 0 36 10">
-                              <line x1="0" y1="5" x2="36" y2="5" stroke="#000000" strokeWidth="2.8" strokeDasharray="8, 3" />
+                              <line x1="0" y1="5" x2="36" y2="5" stroke="#0f172a" strokeWidth="1.8" />
                             </svg>
-                            <span>Batas Provinsi (Putus-putus tebal)</span>
+                            <span>Batas administrasi Kecamatan</span>
                           </li>
                           <li className="flex items-center gap-2.5">
                             <svg className="w-9 h-3 shrink-0" viewBox="0 0 36 10">
-                              <line x1="0" y1="5" x2="36" y2="5" stroke="#000000" strokeWidth="2" strokeDasharray="9, 2, 2, 2" />
+                              <line x1="0" y1="5" x2="36" y2="5" stroke="#1e293b" strokeWidth="1.2" strokeDasharray="4, 4" />
                             </svg>
-                            <span>Batas Kabupaten/Kota (Putus-titik)</span>
-                          </li>
-                          <li className="flex items-center gap-2.5">
-                            <svg className="w-9 h-3 shrink-0" viewBox="0 0 36 10">
-                              <line x1="0" y1="5" x2="36" y2="5" stroke="#000000" strokeWidth="1.2" strokeDasharray="4, 4" />
-                            </svg>
-                            <span>Batas Kecamatan (Putus-putus tipis)</span>
+                            <span>Batas administrasi desa (Putus-putus)</span>
                           </li>
                         </ul>
                       </div>
