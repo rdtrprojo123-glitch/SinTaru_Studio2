@@ -82,7 +82,7 @@ export const MkHeroExact: React.FC<MkHeroExactProps> = ({
           </p>
 
           <h1 className="font-onest font-black tracking-[-0.03em] text-[#2E0B38] text-[clamp(2.25rem,4.4vw,3.85rem)] leading-[1.08] max-w-2xl [text-wrap:balance]">
-            <span className="text-[#15803D]">Informasi Tata Ruang</span> dan Perizinan{' '}
+            <span className="text-[#15803D]">Informasi Tata Ruang</span>{' '}
             <span className="font-spectral italic font-normal text-[#581C67]">
               Kabupaten Purworejo
             </span>
