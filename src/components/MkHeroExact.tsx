@@ -66,7 +66,7 @@ export const MkHeroExact: React.FC<MkHeroExactProps> = ({
           className="flex items-center font-onest font-black text-2xl sm:text-3xl tracking-tight text-[#0A2129] group cursor-pointer"
         >
           <span className="text-[#00DF8F] font-black text-3xl sm:text-4xl mr-1">/</span>
-          <span>Sitaru</span>
+          <span>SinTaru</span>
           <span className="font-normal text-[#5d6f76]">.purworejo</span>
         </a>
 

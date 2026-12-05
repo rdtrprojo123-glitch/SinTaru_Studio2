@@ -115,7 +115,7 @@ export const MkHeader: React.FC<MkHeaderProps> = ({ onOpenKkprCalc, onOpenGisMap
         <div className="fixed inset-0 z-[100] bg-[#0A2129] text-white flex flex-col justify-between p-6 sm:p-12 animate-in fade-in duration-300">
           <div className="flex items-center justify-between border-b border-white/10 pb-6">
             <span className="font-onest font-black text-xl text-white">
-              SITARU <span className="text-[#00FFAF]">Kab. Purworejo</span>
+              SINTARU <span className="text-[#00FFAF]">Kab. Purworejo</span>
             </span>
             <button
               type="button"
@@ -142,7 +142,7 @@ export const MkHeader: React.FC<MkHeaderProps> = ({ onOpenKkprCalc, onOpenGisMap
                     }}
                     className="font-onest font-black text-3xl sm:text-5xl text-[#00FFAF] hover:text-[#00e59d] transition-colors inline-flex items-center gap-4 text-left cursor-pointer"
                   >
-                    <span>Cek ITR (Peta Spasial Purworejo)</span>
+                    <span>Cek Tata Ruang (Peta Spasial Purworejo)</span>
                     <span className="font-mono text-xs text-[#0A2129] bg-[#00FFAF] px-2.5 py-0.5 rounded-full font-bold">
                       LEAFLET PETA
                     </span>

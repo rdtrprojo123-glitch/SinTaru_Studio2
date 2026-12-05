@@ -73,6 +73,7 @@ export type MapTheme = 'administrasi' | 'pola_ruang' | 'struktur_ruang';
 interface ClickedItrResult {
   lat: number;
   lng: number;
+  desaName?: string;
   kecamatanName: string;
   kodeWilayah?: string;
   luasKm2?: number;
@@ -419,6 +420,8 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
   // Selected ITR & Modals
   const [selectedKecamatanName, setSelectedKecamatanName] = useState<string>('');
   const [selectedItr, setSelectedItr] = useState<ClickedItrResult | null>(null);
+  const [coordQuery, setCoordQuery] = useState<string>('');
+  const [coordSearchError, setCoordSearchError] = useState<string | null>(null);
   const [isPrintModalOpen, setIsPrintModalOpen] = useState<boolean>(false);
   const [isUploadModalOpen, setIsUploadModalOpen] = useState<boolean>(false);
   const [uploadedFileName, setUploadedFileName] = useState<string | null>(null);
@@ -507,7 +510,7 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
         }
       };
 
-      const desaData = await tryFetch(ADMIN_DESA_GITHUB_URL).then((d) => d || tryFetch('/Adm_Desa_AR.json'));
+      const desaData = await tryFetch('/Adm_Desa_AR.json').then((d) => d || tryFetch(ADMIN_DESA_GITHUB_URL));
 
       if (!desaData) {
         map.fitBounds(purworejoBounds, { padding: [25, 25] });
@@ -519,7 +522,7 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
         onEachFeature: (feature, layer) => {
           const p = feature?.properties || {};
           const { admName } = extractAdminFeatureProps(p);
-          const desaName = p.WADMKK ? String(p.WADMKK) : '-';
+          const desaName = p.WADMKD ? String(p.WADMKD) : (p.WADMKK ? String(p.WADMKK) : '-');
           const kecName = p.WADMKC ? String(p.WADMKC) : admName;
 
           const desaPopupHtml = `<div style="font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif; padding: 3px 6px; color: #0f172a;">
@@ -991,17 +994,44 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
               ? 'Pemanfaatan Bersyarat Ketat (Kawasan Lindung Perda 10/2021)'
               : 'Sesuai Arahan RTRW Kab. Purworejo';
 
+            const matchedDesa = findFeatureAtCoordinate(
+              desaGeoJsonLayerRef.current,
+              e.latlng.lat,
+              e.latlng.lng
+            );
+            const desaProps = matchedDesa?.properties || {};
+            const desaName = desaProps.WADMKD
+              ? String(desaProps.WADMKD)
+              : desaProps.WADMKK
+              ? String(desaProps.WADMKK)
+              : '';
+            const kecName = desaProps.WADMKC
+              ? String(desaProps.WADMKC)
+              : p.WADMKC || p.KECAMATAN || 'Kabupaten Purworejo';
+
             if (inspectionMarkerRef.current) {
+              inspectionMarkerRef.current.closePopup();
+              inspectionMarkerRef.current.unbindPopup();
+              inspectionMarkerRef.current.setIcon(createPinIcon(aturan.color || '#2563eb'));
               inspectionMarkerRef.current.setLatLng(e.latlng);
             } else if (mapInstanceRef.current) {
               const marker = L.marker(e.latlng, { icon: createPinIcon(aturan.color || '#2563eb') }).addTo(mapInstanceRef.current);
               inspectionMarkerRef.current = marker;
             }
 
+            if (inspectionMarkerRef.current && (desaName || kecName)) {
+              const pinPopupHtml = `<div style="font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif; padding: 3px 6px; color: #0f172a;">
+                ${desaName ? `<div style="font-size: 11.5px; font-weight: 800; color: #0f172a;">Desa ${desaName}</div>` : ''}
+                <div style="font-size: 10.5px; color: #475569; margin-top: 1px;">Kec. ${kecName}</div>
+              </div>`;
+              inspectionMarkerRef.current.bindPopup(pinPopupHtml, { closeButton: true, autoPan: false }).openPopup();
+            }
+
             setSelectedItr({
               lat: Number(e.latlng.lat.toFixed(5)),
               lng: Number(e.latlng.lng.toFixed(5)),
-              kecamatanName: p.WADMKC || p.KECAMATAN || 'Kabupaten Purworejo',
+              desaName: desaName || undefined,
+              kecamatanName: kecName,
               kodeWilayah: p.kode_zona || p.KODE_ZONA || aturan.kodeZona,
               luasKm2: p.LUASHA ? Number((Number(p.LUASHA) / 100).toFixed(2)) : undefined,
               zoneCode: aturan.kodeZona,
@@ -1341,6 +1371,217 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
     mapInstanceRef.current.locate({ setView: true, maxZoom: 14 });
   };
 
+  // Parse Decimal or DMS coordinate query (e.g. "-7.7105, 110.0080" or "7°42'37.8\"S 110°00'28.8\"E")
+  const parseCoordinateInput = (raw: string): { lat: number; lng: number } | null => {
+    const trimmed = raw.trim();
+    if (!trimmed) return null;
+
+    // 1. Try DMS format with N/S and E/W
+    const dmsPattern = /(\d+(?:\.\d+)?)\s*[°º\s]\s*(\d+(?:\.\d+)?)?\s*['′’\s]?\s*(\d+(?:\.\d+)?)?\s*["″”]?\s*([NSEW])/gi;
+    const dmsMatches = Array.from(trimmed.matchAll(dmsPattern));
+    if (dmsMatches.length === 2) {
+      let latVal: number | null = null;
+      let lngVal: number | null = null;
+      for (const m of dmsMatches) {
+        const deg = parseFloat(m[1] || '0');
+        const min = parseFloat(m[2] || '0');
+        const sec = parseFloat(m[3] || '0');
+        const dir = (m[4] || '').toUpperCase();
+        if (Number.isNaN(deg) || Number.isNaN(min) || Number.isNaN(sec)) continue;
+        const dd = (deg + min / 60 + sec / 3600) * (dir === 'S' || dir === 'W' ? -1 : 1);
+        if (dir === 'N' || dir === 'S') latVal = dd;
+        if (dir === 'E' || dir === 'W') lngVal = dd;
+      }
+      if (latVal !== null && lngVal !== null && Math.abs(latVal) <= 90 && Math.abs(lngVal) <= 180) {
+        return { lat: latVal, lng: lngVal };
+      }
+    }
+
+    // 2. Try Decimal Degrees
+    let normalized = trimmed;
+    if (normalized.includes(';')) {
+      normalized = normalized
+        .split(';')
+        .map((part) => part.trim().replace(',', '.'))
+        .join(' ');
+    } else if (/^-?\d+,\d+\s+-?\d+,\d+$/.test(normalized)) {
+      normalized = normalized.replace(/,/g, '.');
+    } else {
+      normalized = normalized.replace(/,/g, ' ');
+    }
+
+    const tokens = normalized.split(/\s+/).filter(Boolean);
+    if (tokens.length !== 2) return null;
+
+    const first = Number(tokens[0]);
+    const second = Number(tokens[1]);
+    if (!Number.isFinite(first) || !Number.isFinite(second)) return null;
+
+    let lat = first;
+    let lng = second;
+    if (Math.abs(first) > 90 && Math.abs(second) <= 90) {
+      lat = second;
+      lng = first;
+    }
+
+    if (lat < -90 || lat > 90 || lng < -180 || lng > 180) return null;
+    return { lat, lng };
+  };
+
+  // Ray-casting point-in-polygon helper for GeoJSON Polygon & MultiPolygon
+  const isPointInRing = (lng: number, lat: number, ring: number[][]): boolean => {
+    let inside = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const xi = ring[i][0];
+      const yi = ring[i][1];
+      const xj = ring[j][0];
+      const yj = ring[j][1];
+      const intersect = yi > lat !== yj > lat && lng < ((xj - xi) * (lat - yi)) / (yj - yi) + xi;
+      if (intersect) inside = !inside;
+    }
+    return inside;
+  };
+
+  const isPointInPolygonCoords = (lng: number, lat: number, rings: number[][][]): boolean => {
+    if (!rings.length || !isPointInRing(lng, lat, rings[0])) return false;
+    for (let i = 1; i < rings.length; i++) {
+      if (isPointInRing(lng, lat, rings[i])) return false;
+    }
+    return true;
+  };
+
+  const findFeatureAtCoordinate = (geoJsonLayer: L.GeoJSON | null, lat: number, lng: number): any | null => {
+    if (!geoJsonLayer) return null;
+    let matched: any | null = null;
+    const targetLatLng = L.latLng(lat, lng);
+
+    geoJsonLayer.eachLayer((subLayer: any) => {
+      if (matched) return;
+      if (typeof subLayer.getBounds === 'function') {
+        const bounds = subLayer.getBounds();
+        if (bounds && !bounds.contains(targetLatLng)) return;
+      }
+      const geom = subLayer.feature?.geometry;
+      if (!geom) return;
+      if (geom.type === 'Polygon' && isPointInPolygonCoords(lng, lat, geom.coordinates || [])) {
+        matched = subLayer.feature;
+      } else if (geom.type === 'MultiPolygon') {
+        for (const polyCoords of geom.coordinates || []) {
+          if (isPointInPolygonCoords(lng, lat, polyCoords)) {
+            matched = subLayer.feature;
+            break;
+          }
+        }
+      }
+    });
+    return matched;
+  };
+
+  const handleSearchCoordinate = (e: React.FormEvent) => {
+    e.preventDefault();
+    const parsed = parseCoordinateInput(coordQuery);
+    if (!parsed) {
+      setCoordSearchError('Format koordinat tidak valid. Contoh: -7.7105, 110.0080');
+      return;
+    }
+
+    setCoordSearchError(null);
+    soundEffects.playClick();
+
+    const map = mapInstanceRef.current;
+    if (!map) return;
+
+    const { lat, lng } = parsed;
+    const targetLatLng = L.latLng(lat, lng);
+    map.flyTo(targetLatLng, Math.max(map.getZoom(), 16), { duration: 0.9 });
+
+    const matchedDesa = findFeatureAtCoordinate(desaGeoJsonLayerRef.current, lat, lng);
+    const matchedPola = findFeatureAtCoordinate(polaRuangLayerRef.current, lat, lng);
+
+    const desaProps = matchedDesa?.properties || {};
+    const desaName = desaProps.WADMKD
+      ? String(desaProps.WADMKD)
+      : desaProps.WADMKK
+      ? String(desaProps.WADMKK)
+      : '';
+    const kecName = desaProps.WADMKC
+      ? String(desaProps.WADMKC)
+      : matchedPola?.properties?.WADMKC || matchedPola?.properties?.KECAMATAN || '';
+
+    if (kecName) {
+      setSelectedKecamatanName(kecName);
+    }
+
+    let pinColor = '#2563eb';
+    let popupContent = `<div style="font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif; padding: 3px 6px; color: #0f172a; min-width: 170px;">
+      <div style="font-size: 11px; font-weight: 800; color: #0f172a;">Titik Koordinat</div>
+      <div style="font-size: 10.5px; font-family: monospace; color: #2563eb; margin-top: 2px;">${lat.toFixed(5)}, ${lng.toFixed(5)}</div>
+      <div style="font-size: 9.5px; color: #64748b;">${toDMS(lat, true)} ${toDMS(lng, false)}</div>
+      ${desaName || kecName ? `<div style="font-size: 10.5px; color: #334155; margin-top: 4px; padding-top: 4px; border-top: 1px solid #e2e8f0;">${desaName ? `<strong>Desa ${desaName}</strong>` : ''}${desaName && kecName ? '<br/>' : ''}${kecName ? `Kec. ${kecName}` : ''}</div>` : ''}
+    </div>`;
+
+    if (matchedPola) {
+      const p = matchedPola.properties || {};
+      const aturan = getAturanZonasi(matchedPola);
+      const isLindung = aturan.category === 'Kawasan Lindung';
+      const isKonservasi =
+        aturan.kodeZona === 'HL' ||
+        aturan.kodeZona === 'SP' ||
+        aturan.kodeZona === 'EM' ||
+        aturan.kodeZona === 'SPS' ||
+        aturan.kodeZona === 'CB';
+      const statusVal: 'SESUAI' | 'BERSYARAT' | 'TIDAK_DIIZINKAN' =
+        isKonservasi || isLindung ? 'BERSYARAT' : 'SESUAI';
+      const statusLabelVal = isLindung
+        ? 'Pemanfaatan Bersyarat Ketat (Kawasan Lindung Perda 10/2021)'
+        : 'Sesuai Arahan RTRW Kab. Purworejo';
+
+      pinColor = aturan.color || '#2563eb';
+      popupContent = `<div style="font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif; padding: 3px 6px; color: #0f172a; min-width: 185px;">
+        <div style="font-size: 11px; font-weight: 800; color: #0f172a;">[${aturan.kodeZona}] ${aturan.namaKawasan}</div>
+        <div style="font-size: 10.5px; font-family: monospace; color: #2563eb; margin-top: 2px;">${lat.toFixed(5)}, ${lng.toFixed(5)}</div>
+        ${desaName || kecName ? `<div style="font-size: 10.5px; color: #334155; margin-top: 4px; padding-top: 4px; border-top: 1px solid #e2e8f0;">${desaName ? `<strong>Desa ${desaName}</strong>` : ''}${desaName && kecName ? ' &bull; ' : ''}${kecName ? `Kec. ${kecName}` : ''}</div>` : ''}
+      </div>`;
+
+      setSelectedItr({
+        lat: Number(lat.toFixed(5)),
+        lng: Number(lng.toFixed(5)),
+        desaName: desaName || undefined,
+        kecamatanName: kecName || 'Kabupaten Purworejo',
+        kodeWilayah: p.kode_zona || p.KODE_ZONA || aturan.kodeZona,
+        luasKm2: p.LUASHA ? Number((Number(p.LUASHA) / 100).toFixed(2)) : undefined,
+        zoneCode: aturan.kodeZona,
+        zoneName: aturan.namaKawasan,
+        category: aturan.category,
+        status: statusVal,
+        statusLabel: statusLabelVal,
+        kdbMax: aturan.intensitasBangunan?.kdbMax ?? (isLindung ? 0 : 60),
+        klbMax: aturan.intensitasBangunan?.klbMax ?? (isLindung ? 0 : 2.0),
+        kdhMin: aturan.intensitasBangunan?.kdhMin ?? (isLindung ? 90 : 20),
+        gsbMin: aturan.intensitasBangunan?.gsbMin ?? 5,
+        description: `${aturan.namaKawasan} (${aturan.luasTotal} - ${aturan.rujukanLuas}). Ketentuan pemanfaatan: ${aturan.rujukanPemanfaatan}.`,
+        permitRecommendations: aturan.ketentuanPemanfaatan.diperbolehkan || [],
+        aturan: aturan,
+        polygonProps: p,
+        isOutsideBoneBolango: false
+      });
+      setActiveDrawer(null);
+    } else {
+      setSelectedItr(null);
+    }
+
+    if (inspectionMarkerRef.current) {
+      map.removeLayer(inspectionMarkerRef.current);
+      inspectionMarkerRef.current = null;
+    }
+
+    const marker = L.marker(targetLatLng, { icon: createPinIcon(pinColor) })
+      .addTo(map)
+      .bindPopup(popupContent, { closeButton: true, autoPan: false })
+      .openPopup();
+    inspectionMarkerRef.current = marker;
+  };
+
   // Upload Spasial Handler (GeoJSON file picker)
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -1460,6 +1701,68 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
               Provinsi Jawa Tengah &bull; RTRW 2021–2041
             </span>
           </div>
+        </div>
+
+        {/* -----------------------------------------------------------------------
+            A2. KOTAK PENCARIAN KOORDINAT DI MUKA PETA
+           ----------------------------------------------------------------------- */}
+        <div className="absolute top-[76px] left-16 right-4 sm:right-auto sm:w-[320px] lg:top-4 lg:left-16 lg:w-[320px] z-20">
+          <form
+            onSubmit={handleSearchCoordinate}
+            className="bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-2xl p-1.5 shadow-lg flex items-center gap-1.5"
+          >
+            <div className="pl-2 text-blue-600 shrink-0" aria-hidden="true">
+              <MapPin className="w-4 h-4" />
+            </div>
+            <input
+              type="text"
+              value={coordQuery}
+              onChange={(e) => {
+                setCoordQuery(e.target.value);
+                if (coordSearchError) setCoordSearchError(null);
+              }}
+              placeholder="Cari koordinat (-7.7105, 110.0080)"
+              aria-label="Cari berdasarkan koordinat"
+              className="flex-1 min-w-0 bg-transparent text-xs font-mono text-slate-900 placeholder:text-slate-400 placeholder:font-sans focus:outline-none py-1.5"
+            />
+            {coordQuery && (
+              <button
+                type="button"
+                onClick={() => {
+                  setCoordQuery('');
+                  setCoordSearchError(null);
+                  if (inspectionMarkerRef.current && mapInstanceRef.current) {
+                    mapInstanceRef.current.removeLayer(inspectionMarkerRef.current);
+                    inspectionMarkerRef.current = null;
+                  }
+                }}
+                aria-label="Bersihkan pencarian koordinat"
+                className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer shrink-0"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+            <button
+              type="submit"
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold transition-colors cursor-pointer shrink-0 shadow-2xs"
+            >
+              <Search className="w-3 h-3" />
+              <span>Cari</span>
+            </button>
+          </form>
+          {coordSearchError && (
+            <div className="mt-1.5 bg-rose-50/95 backdrop-blur-md border border-rose-200 text-rose-700 text-[10.5px] font-medium px-3 py-1.5 rounded-xl shadow-sm flex items-center justify-between gap-2">
+              <span>{coordSearchError}</span>
+              <button
+                type="button"
+                onClick={() => setCoordSearchError(null)}
+                aria-label="Tutup peringatan koordinat"
+                className="text-rose-500 hover:text-rose-700 cursor-pointer shrink-0"
+              >
+                <X className="w-3 h-3" />
+              </button>
+            </div>
+          )}
         </div>
 
         {/* -----------------------------------------------------------------------
@@ -1752,7 +2055,10 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
                 <div className="text-[11.5px] text-slate-800 pt-1 border-t border-slate-100 space-y-1">
                   <div>
                     <strong>Wilayah:</strong>{' '}
-                    <span className="font-semibold text-slate-900">{selectedItr.kecamatanName}</span>
+                    <span className="font-semibold text-slate-900">
+                      {selectedItr.desaName ? `Desa ${selectedItr.desaName}, Kec. ` : ''}
+                      {selectedItr.kecamatanName}
+                    </span>
                   </div>
                   {selectedItr.polygonProps?.NAMOBJ && (
                     <div>
@@ -3431,8 +3737,11 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
             <div className="space-y-3 text-xs font-sans">
               <div className="bg-slate-50 p-3 rounded-xl border border-slate-200 grid grid-cols-2 gap-2">
                 <div>
-                  <span className="text-[10px] text-slate-500 block">KECAMATAN</span>
-                  <span className="font-bold text-slate-900">{selectedItr.kecamatanName}</span>
+                  <span className="text-[10px] text-slate-500 block">WILAYAH (DESA / KECAMATAN)</span>
+                  <span className="font-bold text-slate-900">
+                    {selectedItr.desaName ? `Desa ${selectedItr.desaName}, Kec. ` : ''}
+                    {selectedItr.kecamatanName}
+                  </span>
                 </div>
                 <div>
                   <span className="text-[10px] text-slate-500 block">KODE / LUAS</span>
