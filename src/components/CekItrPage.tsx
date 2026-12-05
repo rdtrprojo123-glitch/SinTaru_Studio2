@@ -393,7 +393,7 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
   const [showPolaRuang, setShowPolaRuang] = useState<boolean>(true);
   const [showPolaRtrw, setShowPolaRtrw] = useState<boolean>(true);
   const [showPolaRdtrPwjKta, setShowPolaRdtrPwjKta] = useState<boolean>(true);
-  const [showPolaRdtrYia, setShowPolaRdtrYia] = useState<boolean>(false);
+  const [showPolaRdtrYia, setShowPolaRdtrYia] = useState<boolean>(true);
   const [polaRuangOpacity, setPolaRuangOpacity] = useState<number>(0.75);
   const [isPolaRuangLoaded, setIsPolaRuangLoaded] = useState<boolean>(false);
   const [polaRuangFileName, setPolaRuangFileName] = useState<string>('pola_ruang.json');
@@ -402,7 +402,7 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
   const [rdtrPwjKtaFileName, setRdtrPwjKtaFileName] = useState<string>('RDTR_PWJ-KTA.json');
   const [rdtrPwjKtaTotalFeatures, setRdtrPwjKtaTotalFeatures] = useState<number>(0);
   const [isRdtrYiaLoaded, setIsRdtrYiaLoaded] = useState<boolean>(false);
-  const [rdtrYiaFileName, setRdtrYiaFileName] = useState<string>('');
+  const [rdtrYiaFileName, setRdtrYiaFileName] = useState<string>('RDTR_Border.json');
   const [rdtrYiaTotalFeatures, setRdtrYiaTotalFeatures] = useState<number>(0);
   const [polaRuangSearch, setPolaRuangSearch] = useState<string>('');
   const [selectedPolaCodeFilter, setSelectedPolaCodeFilter] = useState<string | null>(null);
@@ -1187,6 +1187,31 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
         console.warn('RDTR Perkotaan Purworejo-Kutoarjo belum termuat:', err);
       });
 
+    fetchOptionalGeoJson('/RDTR_Border.json')
+      .then((data) => {
+        if (!data) return;
+        const validFeatures = (data.features || []).filter(
+          (f: any) => f && f.geometry && Array.isArray(f.geometry.coordinates) && f.geometry.coordinates.length > 0
+        );
+        if (validFeatures.length === 0) return;
+
+        const cleanData = { ...data, features: validFeatures };
+        if (rdtrYiaLayerRef.current && mapInstanceRef.current?.hasLayer(rdtrYiaLayerRef.current)) {
+          mapInstanceRef.current.removeLayer(rdtrYiaLayerRef.current);
+        }
+        const { layer, totalFeatures } = createPolaRuangGeoJsonLayer(
+          cleanData,
+          'RDTR Perbatasan Sekitar YIA'
+        );
+        rdtrYiaLayerRef.current = layer;
+        setRdtrYiaTotalFeatures(totalFeatures);
+        setIsRdtrYiaLoaded(true);
+        setRdtrYiaFileName('RDTR_Border.json');
+      })
+      .catch((err) => {
+        console.warn('RDTR Perbatasan Sekitar YIA belum termuat:', err);
+      });
+
     fetchOptionalGeoJson('/struktur_ruang.json')
       .then((data) => {
         if (!data) return;
@@ -1290,7 +1315,7 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
           }
           const { layer, totalFeatures } = createPolaRuangGeoJsonLayer(
             cleanData,
-            'RDTR Perbatasan Sekitar Bandara YIA'
+            'RDTR Perbatasan Sekitar YIA'
           );
           rdtrYiaLayerRef.current = layer;
           layer.addTo(currentMap);
@@ -1671,7 +1696,7 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
         : null;
     const matchedPola = matchedRdtrYia || matchedRdtrPwjKta || matchedRtrw;
     const matchedPolaSource = matchedRdtrYia
-      ? 'RDTR Perbatasan Sekitar Bandara YIA'
+      ? 'RDTR Perbatasan Sekitar YIA'
       : matchedRdtrPwjKta
       ? 'RDTR Perkotaan Purworejo-Kutoarjo'
       : 'Rencana Tata Ruang Wilayah Kab. Purworejo';
@@ -2677,13 +2702,12 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
                         </div>
                       </div>
 
-                      {/* Sub-layer 3: RDTR Perbatasan Sekitar Bandara YIA */}
-                      <div className="rounded-xl bg-white border border-dashed border-slate-300 p-2 space-y-1.5">
+                      {/* Sub-layer 3: RDTR Perbatasan Sekitar YIA */}
+                      <div className="rounded-xl bg-white border border-slate-200/90 p-2 space-y-1.5">
                         <div className="flex items-start justify-between gap-2">
-                          <label className={`flex items-start gap-2 flex-1 min-w-0 ${isRdtrYiaLoaded ? 'cursor-pointer' : 'cursor-not-allowed opacity-70'}`}>
+                          <label className="flex items-start gap-2 cursor-pointer flex-1 min-w-0">
                             <input
                               type="checkbox"
-                              disabled={!isRdtrYiaLoaded}
                               checked={showPolaRuang && showPolaRdtrYia}
                               onChange={(e) => {
                                 const checked = e.target.checked;
@@ -2691,27 +2715,27 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
                                 if (checked && !showPolaRuang) setShowPolaRuang(true);
                                 soundEffects.playClick();
                               }}
-                              className="w-3.5 h-3.5 mt-0.5 rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer shrink-0 disabled:cursor-not-allowed"
+                              className="w-3.5 h-3.5 mt-0.5 rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer shrink-0"
                             />
                             <span className="font-semibold text-slate-800 leading-snug">
-                              3. RDTR Perbatasan Sekitar Bandara YIA
+                              3. RDTR Perbatasan Sekitar YIA
                             </span>
                           </label>
                           <span className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded shrink-0 ${
                             isRdtrYiaLoaded
                               ? showPolaRuang && showPolaRdtrYia
-                                ? 'bg-emerald-100 text-emerald-700'
+                                ? 'bg-cyan-100 text-cyan-800'
                                 : 'bg-slate-100 text-slate-500'
-                              : 'bg-slate-200 text-slate-600'
+                              : 'bg-amber-100 text-amber-700'
                           }`}>
-                            {isRdtrYiaLoaded ? `${rdtrYiaTotalFeatures} zona` : 'Data menyusul'}
+                            {isRdtrYiaLoaded ? `${rdtrYiaTotalFeatures} zona` : 'Memuat'}
                           </span>
                         </div>
                         <div className="pl-5 flex items-center justify-between gap-2">
-                          <span className="text-[9.5px] text-slate-400 font-mono truncate">
-                            {isRdtrYiaLoaded ? rdtrYiaFileName : 'Menunggu file .json'}
+                          <span className="text-[9.5px] text-slate-500 font-mono truncate">
+                            {rdtrYiaFileName || 'RDTR_Border.json'}
                           </span>
-                          <label className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-600 hover:bg-slate-700 text-white text-[9.5px] font-bold cursor-pointer transition-colors shrink-0">
+                          <label className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-cyan-600 hover:bg-cyan-700 text-white text-[9.5px] font-bold cursor-pointer transition-colors shrink-0">
                             <UploadCloud className="w-2.5 h-2.5" />
                             <span>{isRdtrYiaLoaded ? 'Ganti JSON' : 'Pilih JSON'}</span>
                             <input

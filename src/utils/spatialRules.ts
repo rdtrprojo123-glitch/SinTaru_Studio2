@@ -522,6 +522,23 @@ export const aturanZonasi: Record<string, AturanZonasiItem> = {
     borderColor: 'transparent',
     category: 'Kawasan Lindung'
   },
+  'RTH-2': {
+    kodeZona: 'RTH-2',
+    namaKawasan: 'Taman Kota',
+    luasTotal: 'RDTR Perkotaan Purworejo–Kutoarjo',
+    rujukanLuas: 'RDTR Perkotaan Purworejo–Kutoarjo',
+    lokasi: 'Taman skala kota dan ruang terbuka publik utama di Perkotaan Purworejo–Kutoarjo.',
+    rujukanPemanfaatan: 'Ketentuan Zonasi RTH Publik RDTR',
+    ketentuanPemanfaatan: {
+      diperbolehkan: ['Taman kota, alun-alun, jalur pejalan kaki, dan area resapan air'],
+      diperbolehkanBersyarat: ['Kios UMKM terbatas dan fasilitas penunjang kegiatan publik'],
+      dilarang: ['Bangunan komersial masif yang mengurangi tutupan vegetasi < 80%']
+    },
+    intensitasBangunan: { kdbMax: 10, klbMax: 0.1, kdhMin: 85, gsbMin: 10 },
+    color: '#3ca028',
+    borderColor: 'transparent',
+    category: 'Kawasan Lindung'
+  },
   'RTH-3': {
     kodeZona: 'RTH-3',
     namaKawasan: 'Taman Kecamatan',
@@ -824,6 +841,91 @@ export const aturanZonasi: Record<string, AturanZonasiItem> = {
     color: '#785050',
     borderColor: 'transparent',
     category: 'Kawasan Budi Daya'
+  },
+  // --- ZONA TAMBAHAN RDTR PERBATASAN SEKITAR YIA ---
+  'IK-1': {
+    kodeZona: 'IK-1',
+    namaKawasan: 'Kawasan Perikanan Tangkap',
+    luasTotal: 'RDTR Perbatasan Sekitar YIA',
+    rujukanLuas: 'RDTR Perbatasan Sekitar YIA',
+    lokasi: 'Kawasan pesisir selatan dan sentra pendaratan perikanan tangkap Perbatasan Sekitar YIA.',
+    rujukanPemanfaatan: 'Ketentuan Zonasi Perikanan RDTR',
+    ketentuanPemanfaatan: {
+      diperbolehkan: ['Prasarana perikanan tangkap, TPI/PPI, dan tambat perahu nelayan'],
+      diperbolehkanBersyarat: ['Fasilitas pengolahan hasil laut skala kecil dan rantai dingin'],
+      dilarang: ['Pencemaran perairan pantai dan pendirian permukiman padat di sempadan pantai']
+    },
+    intensitasBangunan: { kdbMax: 30, klbMax: 0.6, kdhMin: 60, gsbMin: 15 },
+    color: '#66b2cc',
+    borderColor: 'transparent',
+    category: 'Kawasan Budi Daya'
+  },
+  'RTH-4': {
+    kodeZona: 'RTH-4',
+    namaKawasan: 'Taman Kelurahan',
+    luasTotal: 'RDTR Perbatasan Sekitar YIA',
+    rujukanLuas: 'RDTR Perbatasan Sekitar YIA',
+    lokasi: 'Ruang terbuka hijau taman skala kelurahan/desa di kawasan Perbatasan Sekitar YIA.',
+    rujukanPemanfaatan: 'Ketentuan Zonasi RTH Publik RDTR',
+    ketentuanPemanfaatan: {
+      diperbolehkan: ['Taman lingkungan, ruang interaksi publik terbuka, dan jalur pejalan kaki'],
+      diperbolehkanBersyarat: ['Gazebo dan sarana bermain anak non-permanen'],
+      dilarang: ['Alih fungsi taman menjadi bangunan komersial atau hunian permanen']
+    },
+    intensitasBangunan: { kdbMax: 10, klbMax: 0.1, kdhMin: 85, gsbMin: 6 },
+    color: '#50be32',
+    borderColor: 'transparent',
+    category: 'Kawasan Lindung'
+  },
+  'RTH-5': {
+    kodeZona: 'RTH-5',
+    namaKawasan: 'Taman RW',
+    luasTotal: 'RDTR Perbatasan Sekitar YIA',
+    rujukanLuas: 'RDTR Perbatasan Sekitar YIA',
+    lokasi: 'Ruang terbuka hijau taman skala RW di kawasan Perbatasan Sekitar YIA.',
+    rujukanPemanfaatan: 'Ketentuan Zonasi RTH Publik RDTR',
+    ketentuanPemanfaatan: {
+      diperbolehkan: ['Taman RW, area resapan air hujan, dan lapangan terbuka warga'],
+      diperbolehkanBersyarat: ['Sarana bermain anak dan tempat duduk taman'],
+      dilarang: ['Pendirian bangunan permanen yang menutup tutupan hijau']
+    },
+    intensitasBangunan: { kdbMax: 5, klbMax: 0.05, kdhMin: 90, gsbMin: 5 },
+    color: '#5ad23c',
+    borderColor: 'transparent',
+    category: 'Kawasan Lindung'
+  },
+  'RTH-8': {
+    kodeZona: 'RTH-8',
+    namaKawasan: 'Taman RT',
+    luasTotal: 'RDTR Perbatasan Sekitar YIA',
+    rujukanLuas: 'RDTR Perbatasan Sekitar YIA',
+    lokasi: 'Ruang terbuka hijau taman skala RT di kawasan Perbatasan Sekitar YIA.',
+    rujukanPemanfaatan: 'Ketentuan Zonasi RTH Publik RDTR',
+    ketentuanPemanfaatan: {
+      diperbolehkan: ['Taman RT, penanaman vegetasi peneduh, dan sumur resapan'],
+      dilarang: ['Alih fungsi RTH skala RT menjadi bangunan tertutup']
+    },
+    intensitasBangunan: { kdbMax: 5, klbMax: 0.05, kdhMin: 90, gsbMin: 3 },
+    color: '#6edc46',
+    borderColor: 'transparent',
+    category: 'Kawasan Lindung'
+  },
+  TR: {
+    kodeZona: 'TR',
+    namaKawasan: 'Zona Transportasi',
+    luasTotal: 'RDTR Perbatasan Sekitar YIA',
+    rujukanLuas: 'RDTR Perbatasan Sekitar YIA',
+    lokasi: 'Simpul dan koridor prasarana transportasi kawasan perbatasan sekitar Bandara YIA.',
+    rujukanPemanfaatan: 'Ketentuan Zonasi Transportasi RDTR',
+    ketentuanPemanfaatan: {
+      diperbolehkan: ['Terminal, stasiun, lahan parkir terpadu, dan prasarana penunjang transportasi'],
+      diperbolehkanBersyarat: ['Fasilitas komersial penunjang penumpang dan ruang tunggu terintegrasi'],
+      dilarang: ['Hunian liar dan aktivitas yang menghambat sirkulasi angkutan umum']
+    },
+    intensitasBangunan: { kdbMax: 60, klbMax: 1.8, kdhMin: 25, gsbMin: 10 },
+    color: '#d92626',
+    borderColor: 'transparent',
+    category: 'Kawasan Budi Daya'
   }
 };
 
@@ -853,9 +955,14 @@ export const getAturanZonasi = (rawCodeOrFeature: any): AturanZonasiItem => {
     if (candidate === 'BJ' || candidate.includes('BADAN JALAN')) return aturanZonasi['BJ'];
     if (candidate === 'PS' || candidate.includes('PERLINDUNGAN SETEMPAT')) return aturanZonasi['PS'];
     if (candidate === 'RTH-1' || candidate.includes('RIMBA KOTA')) return aturanZonasi['RTH-1'];
+    if (candidate === 'RTH-2' || candidate.includes('TAMAN KOTA')) return aturanZonasi['RTH-2'];
     if (candidate === 'RTH-3' || candidate.includes('TAMAN KECAMATAN')) return aturanZonasi['RTH-3'];
+    if (candidate === 'RTH-4' || candidate.includes('TAMAN KELURAHAN')) return aturanZonasi['RTH-4'];
+    if (candidate === 'RTH-5' || candidate.includes('TAMAN RW')) return aturanZonasi['RTH-5'];
+    if (candidate === 'RTH-8' || candidate.includes('TAMAN RT')) return aturanZonasi['RTH-8'];
     if (candidate === 'RTH-6' || candidate.includes('PEMAKAMAN')) return aturanZonasi['RTH-6'];
     if (candidate === 'RTH-7' || candidate.includes('JALUR HIJAU')) return aturanZonasi['RTH-7'];
+    if (candidate === 'TR' || candidate.includes('TRANSPORTASI')) return aturanZonasi['TR'];
     if (candidate === 'R-2' || candidate.includes('PERUMAHAN KEPADATAN TINGGI')) return aturanZonasi['R-2'];
     if (candidate === 'R-3' || candidate.includes('PERUMAHAN KEPADATAN SEDANG')) return aturanZonasi['R-3'];
     if (candidate === 'R-4' || candidate.includes('PERUMAHAN KEPADATAN RENDAH')) return aturanZonasi['R-4'];
@@ -874,7 +981,7 @@ export const getAturanZonasi = (rawCodeOrFeature: any): AturanZonasiItem => {
     if (candidate === 'BA' || candidate.includes('BADAN AIR')) return aturanZonasi['BA'];
     if (candidate === 'EM' || candidate.includes('MANGROVE')) return aturanZonasi['EM'];
     if (candidate === 'SPS' || candidate.includes('SUAKA PESISIR')) return aturanZonasi['SPS'];
-    if (candidate.includes('SP') || candidate.includes('PANTAI') || candidate.includes('PESISIR')) return aturanZonasi['SP'];
+    if (candidate === 'SP' || candidate.includes('SEMPADAN PANTAI') || candidate.includes('PANTAI') || candidate.includes('PESISIR')) return aturanZonasi['SP'];
     if (candidate === 'HL' || candidate.includes('HUTAN LINDUNG')) return aturanZonasi['HL'];
     if (candidate === 'PK' || candidate.includes('PERMUKIMAN PERKOTAAN')) return aturanZonasi['PK'];
     if (candidate === 'P-1' || candidate === 'P1' || candidate.includes('KP2B') || candidate.includes('LP2B') || candidate.includes('TANAMAN PANGAN') || candidate.includes('SAWAH')) return aturanZonasi['P-1'];
@@ -888,6 +995,7 @@ export const getAturanZonasi = (rawCodeOrFeature: any): AturanZonasiItem => {
     if (candidate === 'KR' || candidate.includes('PERKEBUNAN')) return aturanZonasi['KR'];
     if (candidate === 'P-3') return aturanZonasi['P-3'];
     if (candidate === 'P-4' || candidate.includes('PETERNAKAN')) return aturanZonasi['P-4'];
+    if (candidate === 'IK-1' || candidate.includes('PERIKANAN TANGKAP')) return aturanZonasi['IK-1'];
     if (candidate.startsWith('IK') || candidate.includes('PERIKANAN')) return aturanZonasi['IK-2'];
     if (candidate === 'PTL' || candidate.includes('LISTRIK')) return aturanZonasi['PTL'];
     if (candidate === 'KPI' || candidate.includes('INDUSTRI')) return aturanZonasi['KPI'];
@@ -1102,6 +1210,18 @@ export const classifyPolaRuangFeature = (feature: any): PolaRuangClassifiedResul
     };
   }
 
+  if (kz === 'ik-1' || n.includes('perikanan tangkap')) {
+    return {
+      code: 'IK-1',
+      name: 'Perikanan Tangkap',
+      category: 'budidaya',
+      color: '#66b2cc',
+      borderColor: 'transparent',
+      colorLabel: 'Biru Laut Cerah (RDTR)',
+      description: 'Zona perikanan tangkap kawasan pesisir selatan & perbatasan sekitar YIA.'
+    };
+  }
+
   if (kz === 'ik-2' || n.includes('perikanan') || n.includes('ikan')) {
     return {
       code: 'IK-2',
@@ -1233,6 +1353,17 @@ export const classifyPolaRuangFeature = (feature: any): PolaRuangClassifiedResul
       description: 'Zona Rimba Kota RDTR Perkotaan Purworejo–Kutoarjo.'
     };
   }
+  if (kz === 'rth-2' || n.includes('taman kota')) {
+    return {
+      code: 'RTH-2',
+      name: 'Taman Kota',
+      category: 'lindung',
+      color: '#3ca028',
+      borderColor: 'transparent',
+      colorLabel: 'Hijau Taman Kota (RDTR)',
+      description: 'Zona Taman Kota RDTR Perkotaan Purworejo–Kutoarjo.'
+    };
+  }
   if (kz === 'rth-3' || n.includes('taman kecamatan')) {
     return {
       code: 'RTH-3',
@@ -1242,6 +1373,39 @@ export const classifyPolaRuangFeature = (feature: any): PolaRuangClassifiedResul
       borderColor: 'transparent',
       colorLabel: 'Hijau Taman (RDTR)',
       description: 'Zona Taman Kecamatan RDTR Perkotaan Purworejo–Kutoarjo.'
+    };
+  }
+  if (kz === 'rth-4' || n.includes('taman kelurahan')) {
+    return {
+      code: 'RTH-4',
+      name: 'Taman Kelurahan',
+      category: 'lindung',
+      color: '#50be32',
+      borderColor: 'transparent',
+      colorLabel: 'Hijau Taman Kelurahan (RDTR)',
+      description: 'Zona Taman Kelurahan RDTR Perbatasan Sekitar YIA.'
+    };
+  }
+  if (kz === 'rth-5' || n.includes('taman rw')) {
+    return {
+      code: 'RTH-5',
+      name: 'Taman RW',
+      category: 'lindung',
+      color: '#5ad23c',
+      borderColor: 'transparent',
+      colorLabel: 'Hijau Taman RW (RDTR)',
+      description: 'Zona Taman RW RDTR Perbatasan Sekitar YIA.'
+    };
+  }
+  if (kz === 'rth-8' || n.includes('taman rt')) {
+    return {
+      code: 'RTH-8',
+      name: 'Taman RT',
+      category: 'lindung',
+      color: '#6edc46',
+      borderColor: 'transparent',
+      colorLabel: 'Hijau Taman RT (RDTR)',
+      description: 'Zona Taman RT RDTR Perbatasan Sekitar YIA.'
     };
   }
   if (kz === 'rth-6' || n.includes('pemakaman')) {
@@ -1429,6 +1593,17 @@ export const classifyPolaRuangFeature = (feature: any): PolaRuangClassifiedResul
       borderColor: 'transparent',
       colorLabel: 'Cokelat Keabuan (RDTR)',
       description: 'Zona Pergudangan RDTR Perkotaan Purworejo–Kutoarjo.'
+    };
+  }
+  if (kz === 'tr' || n.includes('transportasi')) {
+    return {
+      code: 'TR',
+      name: 'Transportasi',
+      category: 'budidaya',
+      color: '#d92626',
+      borderColor: 'transparent',
+      colorLabel: 'Merah Transportasi (RDTR)',
+      description: 'Zona Transportasi RDTR Perbatasan Sekitar YIA.'
     };
   }
 

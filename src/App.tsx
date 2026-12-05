@@ -1,15 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { CustomCursor } from './components/CustomCursor';
 import { MkHeroExact } from './components/MkHeroExact';
-import { MkStatement } from './components/MkStatement';
 import { MkHorizontalScroll } from './components/MkHorizontalScroll';
 import { MkServicesDark } from './components/MkServicesDark';
 import { MkLogos } from './components/MkLogos';
-import { MkRunningText } from './components/MkRunningText';
-import { MkVerticalProcess } from './components/MkVerticalProcess';
-import { MkFeatures } from './components/MkFeatures';
-import { MkTestimonials } from './components/MkTestimonials';
-import { MkFaq } from './components/MkFaq';
 import { MkCta } from './components/MkCta';
 import { MkFooter } from './components/MkFooter';
 import { CekItrPage } from './components/CekItrPage';
@@ -17,7 +10,7 @@ import { KkprCalculatorModal } from './components/KkprCalculatorModal';
 import { ZoneDetailModal } from './components/ZoneDetailModal';
 import { GisMapModal } from './components/GisMapModal';
 import { SpatialZone, ParcelInfo } from './types/spatial';
-import { SAMPLE_PARCELS, SPATIAL_ZONES } from './data/zoningData';
+import { SAMPLE_PARCELS } from './data/zoningData';
 
 export default function App() {
   const [currentView, setCurrentView] = useState<'home' | 'cek-itr'>(() => {
@@ -34,7 +27,6 @@ export default function App() {
   const [prefillKkprZoneCode, setPrefillKkprZoneCode] = useState<string | undefined>(undefined);
   const [prefillKkprParcel, setPrefillKkprParcel] = useState<ParcelInfo | null>(null);
 
-  // Sync with browser hash (#cek-itr)
   useEffect(() => {
     const handleHash = () => {
       if (window.location.hash === '#cek-itr' || window.location.hash === '#itr') {
@@ -77,11 +69,9 @@ export default function App() {
     setIsKkprOpen(true);
   };
 
-  // If in Cek ITR page view
   if (currentView === 'cek-itr') {
     return (
-      <div className="min-h-screen bg-[#0A2129] text-white font-onest selection:bg-[#00FFAF] selection:text-[#0A2129] overflow-x-hidden">
-        <CustomCursor />
+      <div className="min-h-screen bg-[#24082C] text-white font-onest selection:bg-[#15803D] selection:text-white overflow-x-hidden">
         <CekItrPage
           onBackToHome={handleBackToHome}
           onOpenKkprCalc={(zoneCode) => {
@@ -93,7 +83,6 @@ export default function App() {
           }}
         />
 
-        {/* Global KKPR Calculator Modal */}
         <KkprCalculatorModal
           isOpen={isKkprOpen}
           onClose={() => setIsKkprOpen(false)}
@@ -105,54 +94,37 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F8FAF5] text-[#0A2129] font-onest selection:bg-[#00FFAF] selection:text-[#0A2129] overflow-x-hidden">
-      {/* Custom follower cursor */}
-      <CustomCursor />
-
-      {/* Hero Section: Exact Pixel-Perfect Replica from Screenshot */}
+    <div className="min-h-screen bg-[#FAF7FB] text-[#2E0B38] font-onest selection:bg-[#15803D] selection:text-white overflow-x-hidden">
+      {/* Hero Section with prominent Cek ITR primary CTA */}
       <MkHeroExact
         onOpenKkprCalc={handleOpenKkprGeneral}
         onOpenGisMap={() => setIsGisMapOpen(true)}
         onOpenCekItr={handleOpenCekItr}
       />
 
-      {/* Section 1: Statement Intro */}
-      <MkStatement />
-
-      {/* Section 2: Horizontal Scroll Portfolio ("Onze projecten" -> Pola Ruang) */}
+      {/* Pola Ruang Showcase */}
       <MkHorizontalScroll
         onSelectZone={(zone) => setSelectedZone(zone)}
         onOpenKkprForZone={handleOpenKkprForZone}
       />
 
-      {/* Section 3: Dark Services ("Alles voor een sterk digitaal merk" -> Layanan Tata Ruang) */}
+      {/* Pilar Layanan Tata Ruang */}
       <MkServicesDark
         onOpenKkprCalc={handleOpenKkprGeneral}
         onOpenGisMap={() => setIsGisMapOpen(true)}
+        onOpenCekItr={handleOpenCekItr}
       />
 
-      {/* Section 4: Partner Logos & Mitra Instansi */}
+      {/* Dasar Regulasi Tata Ruang (3 Dokumen Resmi) */}
       <MkLogos />
 
-      {/* Section 5: Running Text Banner */}
-      <MkRunningText />
+      {/* CTA Utama Cek ITR */}
+      <MkCta
+        onOpenKkprCalc={handleOpenKkprGeneral}
+        onOpenCekItr={handleOpenCekItr}
+      />
 
-      {/* Section 6: Vertical Sticky Process Pipeline */}
-      <MkVerticalProcess />
-
-      {/* Section 7: Features ("Waar we goed in zijn") */}
-      <MkFeatures />
-
-      {/* Section 8: Client Feedback Testimonials */}
-      <MkTestimonials />
-
-      {/* Section 9: FAQ Accordion */}
-      <MkFaq />
-
-      {/* Section 10: CTA Block ("Zeg gerust hi") */}
-      <MkCta onOpenKkprCalc={handleOpenKkprGeneral} />
-
-      {/* Site Footer with Giant Brand Logo & 3 Cards */}
+      {/* Footer */}
       <MkFooter
         onOpenKkprCalc={handleOpenKkprGeneral}
         onOpenGisMap={() => setIsGisMapOpen(true)}

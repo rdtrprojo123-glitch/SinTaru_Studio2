@@ -1,75 +1,72 @@
 import React from 'react';
-import { Shield, Compass, BookOpen, Scale } from 'lucide-react';
+import { BookOpen, Map, Compass } from 'lucide-react';
 
 export const MkLogos: React.FC = () => {
   const regulations = [
     {
-      name: 'Perda Kab. Purworejo No. 10 Tahun 2021',
-      role: 'Rencana Tata Ruang Wilayah (RTRW) Kabupaten Purworejo Tahun 2021–2041 beserta lampiran peta pola dan struktur ruang.',
-      badge: 'Regulasi Daerah',
+      num: '01.',
+      name: 'Rencana Tata Ruang Wilayah Kabupaten Purworejo',
+      scope: 'Skala Wilayah Kabupaten',
+      desc: 'Dokumen perencanaan tata ruang induk yang mengatur struktur ruang, pola ruang kawasan lindung dan budi daya, serta arahan pengendalian pemanfaatan ruang di seluruh 16 kecamatan Kabupaten Purworejo.',
       icon: BookOpen,
     },
     {
-      name: 'Peraturan Pemerintah No. 21 Tahun 2021',
-      role: 'Penyelenggaraan Penataan Ruang nasional sebagai pedoman penerbitan Kesesuaian Kegiatan Pemanfaatan Ruang (KKPR).',
-      badge: 'Standar Nasional',
-      icon: Scale,
-    },
-    {
-      name: 'Permen ATR/Kepala BPN No. 13 Tahun 2021',
-      role: 'Pelaksanaan Kesesuaian Kegiatan Pemanfaatan Ruang dan Sinkronisasi Program Pemanfaatan Ruang terintegrasi OSS-RBA.',
-      badge: 'Pedoman KKPR',
+      num: '02.',
+      name: 'Rencana Detail Tata Ruang Kawasan Perkotaan Purworejo-Kutoarjo',
+      scope: 'Skala Kawasan Perkotaan',
+      desc: 'Rencana rinci tata ruang dan peraturan zonasi untuk kawasan perkotaan Purworejo dan Kutoarjo sebagai pusat pelayanan pemerintahan, perdagangan, jasa, pendidikan, dan permukiman perkotaan.',
       icon: Compass,
     },
     {
-      name: 'Kepmenhub No. KP 1994 Tahun 2018 (KKOP YIA)',
-      role: 'Ketentuan Kawasan Keselamatan Operasi Penerbangan Bandar Udara Internasional Yogyakarta pada koridor selatan Purworejo.',
-      badge: 'Keselamatan Ruang',
-      icon: Shield,
+      num: '03.',
+      name: 'Rencana Detail Tata Ruang Kawasan Kota Perbatasan Sekitar Bandara Internasional Yogyakarta',
+      scope: 'Skala Kawasan Strategis Perbatasan',
+      desc: 'Rencana rinci zonasi kawasan perbatasan selatan Kabupaten Purworejo guna menata pengembangan wilayah, aksesibilitas, serta keserasian fungsi ruang di sekitar Bandara Internasional Yogyakarta.',
+      icon: Map,
     },
   ];
 
   return (
-    <section id="regulasi" className="py-24 sm:py-32 px-4 sm:px-8 bg-[#F8FAF5] border-t border-[#0A2129]/10">
+    <section
+      id="regulasi"
+      className="py-20 sm:py-28 px-4 sm:px-8 bg-[#FAF7FB] border-t border-[#581C67]/12"
+    >
       <div className="max-w-7xl mx-auto">
-        <span className="font-mono text-xs uppercase tracking-widest text-[#5d6f76] block mb-4 font-semibold">
-          LANDASAN HUKUM PENATAAN RUANG
-        </span>
-        <h2 className="font-onest font-black text-3xl sm:text-5xl md:text-6xl text-[#0A2129] leading-tight max-w-4xl mb-16">
+        <p className="text-xs font-medium text-[#581C67] mb-3">
+          Landasan Perencanaan Ruang
+        </p>
+        <h2 className="font-onest font-bold text-3xl sm:text-5xl text-[#2E0B38] leading-tight max-w-4xl mb-12 [text-wrap:balance]">
           Dasar regulasi tata ruang{' '}
-          <span className="accent font-extrabold"><em>Kabupaten Purworejo</em></span> dari pegunungan hingga pesisir.
+          <span className="font-spectral italic font-normal text-[#15803D]">Kabupaten Purworejo</span>
         </h2>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-          {regulations.map((reg, idx) => {
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {regulations.map((reg) => {
             const Icon = reg.icon;
             return (
               <div
-                key={idx}
-                className="bg-white border border-[#0A2129]/10 hover:border-[#00FFAF] p-8 rounded-[28px] shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between group"
+                key={reg.num}
+                className="bg-white border border-[#581C67]/14 hover:border-[#15803D] p-7 sm:p-8 rounded-2xl transition-colors duration-200 flex flex-col justify-between group"
               >
                 <div>
                   <div className="flex items-center justify-between mb-6">
-                    <div className="w-12 h-12 rounded-2xl bg-[#0A2129]/5 group-hover:bg-[#00FFAF]/20 flex items-center justify-center text-[#0A2129] group-hover:text-[#00a874] transition-colors">
-                      <Icon className="w-6 h-6" />
+                    <div className="flex items-center gap-2 text-xs text-[#5E4766]">
+                      <span className="font-mono font-bold text-[#15803D]">{reg.num}</span>
+                      <span aria-hidden="true">·</span>
+                      <span>{reg.scope}</span>
                     </div>
-                    <span className="font-mono text-[11px] text-[#5d6f76] bg-[#0A2129]/5 px-3 py-1 rounded-full font-semibold">
-                      {reg.badge}
-                    </span>
+                    <div className="w-10 h-10 rounded-xl bg-[#F3ECF6] group-hover:bg-[#15803D]/10 flex items-center justify-center text-[#581C67] group-hover:text-[#15803D] transition-colors">
+                      <Icon className="w-5 h-5" />
+                    </div>
                   </div>
 
-                  <h3 className="font-onest font-bold text-xl text-[#0A2129] mb-2 group-hover:text-[#00a874] transition-colors">
+                  <h3 className="font-onest font-bold text-xl text-[#2E0B38] mb-3 group-hover:text-[#15803D] transition-colors leading-snug">
                     {reg.name}
                   </h3>
 
-                  <p className="text-xs sm:text-sm text-[#5d6f76] font-light leading-relaxed">
-                    {reg.role}
+                  <p className="text-sm text-[#5E4766] leading-relaxed">
+                    {reg.desc}
                   </p>
-                </div>
-
-                <div className="pt-6 mt-6 border-t border-[#0A2129]/5 flex items-center justify-between font-mono text-xs text-[#0A2129]/40">
-                  <span>ACUAN RESMI RTRW 2021–2041</span>
-                  <span className="w-2 h-2 rounded-full bg-[#00FFAF] animate-pulse" />
                 </div>
               </div>
             );

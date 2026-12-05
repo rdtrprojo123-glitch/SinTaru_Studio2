@@ -3,6 +3,19 @@ import { SPATIAL_ZONES } from '../data/zoningData';
 import { SpatialZone } from '../types/spatial';
 import { soundEffects } from '../utils/audio';
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import zonaKonservasiImg from '../assets/images/zona_konservasi_pesisir_1796484546240.jpg';
+import zonaKp2bImg from '../assets/images/zona_kp2b_sawah_1796484546468.jpg';
+import zonaPermukimanImg from '../assets/images/zona_permukiman_purworejo_1796484546601.jpg';
+import zonaPariwisataImg from '../assets/images/zona_pariwisata_menoreh_1796484547550.jpg';
+import zonaIndustriImg from '../assets/images/zona_industri_yia_1796484547097.jpg';
+
+const ZONE_IMAGE_MAP: Record<string, string> = {
+  'zona-konservasi-lindung': zonaKonservasiImg,
+  'zona-kp2b-purworejo': zonaKp2bImg,
+  'zona-permukiman-purworejo': zonaPermukimanImg,
+  'zona-pariwisata-bob': zonaPariwisataImg,
+  'zona-kpi-purworejo': zonaIndustriImg,
+};
 
 interface MkHorizontalScrollProps {
   onSelectZone: (zone: SpatialZone) => void;
@@ -27,7 +40,6 @@ export const MkHorizontalScroll: React.FC<MkHorizontalScrollProps> = ({
       const containerHeight = container.offsetHeight;
       const windowHeight = window.innerHeight;
 
-      // Calculate progress between 0 and 1 while the section is in view
       const totalScrollable = containerHeight - windowHeight;
       if (totalScrollable <= 0) return;
 
@@ -41,8 +53,6 @@ export const MkHorizontalScroll: React.FC<MkHorizontalScrollProps> = ({
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Compute translateX percentage for the track
-  // 5 cards + 1 intro box. The track needs to shift from 0% to approximately -60%
   const translateX = scrollProgress * 62;
 
   const scrollLeft = () => {
@@ -62,52 +72,38 @@ export const MkHorizontalScroll: React.FC<MkHorizontalScrollProps> = ({
   return (
     <section
       ref={containerRef}
-      id="projecten"
-      className="relative bg-[#F8FAF5] min-h-[260vh] z-10"
+      id="pola-ruang"
+      className="relative bg-[#FAF7FB] min-h-[240vh] z-10"
       style={{ isolation: 'isolate' }}
     >
-      {/* Marquee Banner top of section matching MKVision */}
-      <div className="py-5 border-b border-[#0A2129]/10 overflow-hidden whitespace-nowrap bg-[#F8FAF5] select-none">
-        <div
-          className="inline-flex items-center gap-10 animate-marquee"
-          style={{
-            animation: 'marqueeFwd 30s linear infinite',
-          }}
-        >
-          {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="inline-flex items-center gap-10">
-              <span className="font-onest font-semibold text-base uppercase tracking-wider text-[#0A2129]">
-                Katalog Pola Ruang <span className="accent font-bold"><em>Unggulan</em></span>
-              </span>
-              <svg className="w-5 h-5 text-[#00FFAF] fill-current" viewBox="0 0 24 24">
-                <path d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z" />
-              </svg>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Sticky viewport */}
       <div className="sticky top-0 h-screen flex flex-col justify-center overflow-hidden px-4 sm:px-8">
-        {/* Navigation arrows for direct manual scroll */}
-        <div className="max-w-7xl mx-auto w-full flex items-center justify-between mb-4 z-20">
-          <span className="text-xs font-mono text-[#0A2129]/50 uppercase tracking-widest font-semibold">
-            [GESER / SCROLL HORIZONTAL]
-          </span>
-          <div className="flex items-center gap-2">
+        {/* Clean Section Header & Scroll Arrows */}
+        <div className="max-w-7xl mx-auto w-full flex items-end justify-between mb-6 z-20 gap-4">
+          <div>
+            <p className="text-xs font-medium text-[#581C67] mb-1">
+              Zona Pemanfaatan Ruang
+            </p>
+            <h2 className="font-onest font-bold text-2xl sm:text-3xl text-[#2E0B38]">
+              Pola Ruang Kabupaten Purworejo
+            </h2>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
             <button
+              type="button"
               onClick={scrollLeft}
-              className="w-10 h-10 rounded-full border border-[#0A2129]/20 hover:border-[#0A2129] bg-white flex items-center justify-center transition-colors shadow-sm"
-              aria-label="Previous"
+              className="w-10 h-10 rounded-xl border border-[#581C67]/20 hover:border-[#581C67] bg-white flex items-center justify-center transition-colors shadow-2xs cursor-pointer"
+              aria-label="Geser ke kiri"
             >
-              <ChevronLeft className="w-5 h-5 text-[#0A2129]" />
+              <ChevronLeft className="w-5 h-5 text-[#2E0B38]" />
             </button>
             <button
+              type="button"
               onClick={scrollRight}
-              className="w-10 h-10 rounded-full border border-[#0A2129]/20 hover:border-[#0A2129] bg-white flex items-center justify-center transition-colors shadow-sm"
-              aria-label="Next"
+              className="w-10 h-10 rounded-xl border border-[#581C67]/20 hover:border-[#581C67] bg-white flex items-center justify-center transition-colors shadow-2xs cursor-pointer"
+              aria-label="Geser ke kanan"
             >
-              <ChevronRight className="w-5 h-5 text-[#0A2129]" />
+              <ChevronRight className="w-5 h-5 text-[#2E0B38]" />
             </button>
           </div>
         </div>
@@ -120,160 +116,130 @@ export const MkHorizontalScroll: React.FC<MkHorizontalScrollProps> = ({
             transform: `translate3d(-${translateX}%, 0, 0)`,
           }}
         >
-          {/* Intro Box matching MKVision .hbox-intro */}
-          <div className="w-[340px] sm:w-[420px] shrink-0 bg-[#0A2129] text-white rounded-[28px] p-8 sm:p-10 flex flex-col justify-between shadow-xl">
+          {/* Intro Card in Deep Mangosteen Purple */}
+          <div className="w-[340px] sm:w-[400px] shrink-0 bg-[#24082C] text-white rounded-2xl p-8 sm:p-10 flex flex-col justify-between border border-[#581C67]/40">
             <div>
-              <span className="font-mono text-xs uppercase tracking-widest text-[#00FFAF] block mb-3 font-semibold">
-                RTRW PURWOREJO 2021–2041
-              </span>
-              <h2 className="font-onest font-black text-3xl sm:text-4xl text-white mb-2 leading-tight">
-                Pola Ruang <span className="text-[#00FFAF]"><em>Wilayah</em></span>{' '}
-                <span className="inline-block align-middle font-mono text-xs font-bold text-[#0A2129] bg-[#00FFAF] px-2.5 py-0.5 rounded-full ml-1">
-                  KABUPATEN
-                </span>
-              </h2>
-              <p className="text-sm text-white/70 font-light leading-relaxed mt-4">
-                Distribusi resmi peruntukan ruang daratan, kawasan lindung geologi &amp; pesisir, lahan sawah abadi KP2B (29.273 Ha), serta koridor industri dan pariwisata Kabupaten Purworejo.
+              <p className="text-xs font-medium text-[#4ADE80] mb-3">
+                Klasifikasi Zona Utama
+              </p>
+              <h3 className="font-onest font-bold text-3xl sm:text-4xl text-white leading-tight">
+                Pola Ruang <span className="font-spectral italic font-normal text-[#4ADE80]">Wilayah</span>
+              </h3>
+              <p className="text-sm text-[#D8C7DE] leading-relaxed mt-4">
+                Distribusi resmi peruntukan ruang daratan, kawasan lindung geologi &amp; pesisir, lahan pangan berkelanjutan KP2B, serta kawasan permukiman dan industri Kabupaten Purworejo.
               </p>
             </div>
 
-            <div className="pt-6 border-t border-white/10">
-              <button
-                onClick={() => {
-                  soundEffects.playClick();
-                  onSelectZone(SPATIAL_ZONES[0]);
-                }}
-                className="mkv-btn mkv-btn-green w-full justify-between"
-              >
-                <span className="btn-text">
-                  Katalog Lengkap Zonasi
-                  <svg className="w-4 h-4 ml-1" viewBox="0 0 47 47" fill="none">
-                    <path d="M18.97 40.29l5.98-5.99c3.72-3.72 5.58-5.58 6.28-7.73a9.1 9.1 0 000-5.81c-.7-2.15-2.56-4.01-6.28-7.73l-5.98-5.98" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-                  </svg>
-                </span>
-                <span className="btn-text-hover" aria-hidden="true">
-                  Katalog Lengkap Zonasi
-                  <svg className="w-4 h-4 ml-1" viewBox="0 0 47 47" fill="none">
-                    <path d="M18.97 40.29l5.98-5.99c3.72-3.72 5.58-5.58 6.28-7.73a9.1 9.1 0 000-5.81c-.7-2.15-2.56-4.01-6.28-7.73l-5.98-5.98" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-                  </svg>
-                </span>
-              </button>
-            </div>
-          </div>
-
-          {/* Individual Spatial Zone Project Cards matching MKVision .hbox-card */}
-          {SPATIAL_ZONES.map((zone, idx) => (
-            <article
-              key={zone.id}
-              className="w-[320px] sm:w-[390px] shrink-0 bg-white border border-[#0A2129]/10 hover:border-[#00FFAF] rounded-[28px] overflow-hidden shadow-lg transition-all duration-300 flex flex-col justify-between group"
-            >
+            <div className="pt-6 border-t border-white/15">
               <button
                 type="button"
                 onClick={() => {
                   soundEffects.playClick();
-                  onSelectZone(zone);
+                  onSelectZone(SPATIAL_ZONES[0]);
                 }}
-                aria-label={`Lihat detail zona ${zone.name}`}
-                className="relative h-60 sm:h-64 overflow-hidden bg-[#0A2129] w-full text-left cursor-pointer block"
+                className="w-full py-3.5 px-5 rounded-xl bg-[#15803D] hover:bg-[#166534] text-white font-semibold text-sm flex items-center justify-between transition-colors cursor-pointer"
               >
-                {!imgErrors[zone.id] ? (
-                  <img
-                    src={zone.imageUrl}
-                    alt={zone.name}
-                    referrerPolicy="no-referrer"
-                    onError={() =>
-                      setImgErrors((prev) => ({ ...prev, [zone.id]: true }))
-                    }
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                ) : (
-                  <div
-                    className="w-full h-full flex flex-col items-center justify-center p-6 text-center"
-                    style={{
-                      background: `linear-gradient(135deg, #0A2129 0%, ${zone.color || '#147A86'} 100%)`,
-                    }}
-                  >
-                    <span className="font-mono text-2xl font-black text-[#00FFAF] tracking-wider">
-                      {zone.code}
-                    </span>
-                    <span className="font-onest font-bold text-sm text-white/90 mt-1">
-                      {zone.name}
-                    </span>
-                  </div>
-                )}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent pointer-events-none" />
-
-                {/* Top Code Badge */}
-                <div className="absolute top-4 left-4 right-4 flex items-center justify-between">
-                  <span className="bg-[#0A2129]/80 backdrop-blur-md text-[#00FFAF] font-mono text-xs font-bold px-3 py-1 rounded-full border border-white/10">
-                    {zone.code}
-                  </span>
-                  <span className="bg-white/90 backdrop-blur-md text-[#0A2129] font-mono text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full">
-                    {zone.categoryLabel}
-                  </span>
-                </div>
-
-                {/* Bottom Intensity Pill */}
-                <div className="absolute bottom-3 left-4 right-4 bg-black/70 backdrop-blur-md border border-white/15 rounded-xl px-3 py-2 flex items-center justify-between text-white font-mono text-xs">
-                  <div>
-                    <span className="text-white/50 text-[9px] block">KDB</span>
-                    <span className="font-bold text-[#00FFAF]">{zone.kdbMax}%</span>
-                  </div>
-                  <div>
-                    <span className="text-white/50 text-[9px] block">KLB</span>
-                    <span className="font-bold">{zone.klbMax}</span>
-                  </div>
-                  <div>
-                    <span className="text-white/50 text-[9px] block">KDH</span>
-                    <span className="font-bold">{zone.kdhMin}%</span>
-                  </div>
-                  <div>
-                    <span className="text-white/50 text-[9px] block">GSB</span>
-                    <span className="font-bold">{zone.gsbMin}m</span>
-                  </div>
-                </div>
+                <span>Lihat Rincian Zona</span>
+                <ArrowRight className="w-4 h-4" />
               </button>
+            </div>
+          </div>
 
-              {/* Card Body */}
-              <div className="p-6 flex-1 flex flex-col justify-between">
-                <div>
-                  <span className="text-[11px] font-mono text-[#0A2129]/40 uppercase tracking-wider block mb-1">
-                    PROJECT #{String(idx + 1).padStart(2, '0')}
-                  </span>
-                  <h3 className="font-onest font-bold text-xl text-[#0A2129] group-hover:text-[#00a874] transition-colors mb-2">
-                    {zone.name}
-                  </h3>
-                  <p className="text-xs text-[#5d6f76] line-clamp-2 leading-relaxed">
-                    {zone.description}
-                  </p>
-                </div>
+          {/* Spatial Zone Cards */}
+          {SPATIAL_ZONES.map((zone, idx) => {
+            const imgSrc = ZONE_IMAGE_MAP[zone.id] || zone.imageUrl;
+            return (
+              <article
+                key={zone.id}
+                className="w-[320px] sm:w-[380px] shrink-0 bg-white border border-[#581C67]/14 hover:border-[#15803D] rounded-2xl overflow-hidden transition-colors duration-200 flex flex-col justify-between group"
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEffects.playClick();
+                    onSelectZone(zone);
+                  }}
+                  aria-label={`Lihat detail zona ${zone.name}`}
+                  className="relative h-56 overflow-hidden bg-[#2E0B38] w-full text-left cursor-pointer block"
+                >
+                  {!imgErrors[zone.id] ? (
+                    <img
+                      src={imgSrc}
+                      alt={zone.name}
+                      referrerPolicy="no-referrer"
+                      onError={() =>
+                        setImgErrors((prev) => ({ ...prev, [zone.id]: true }))
+                      }
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-[#2E0B38]">
+                      <span className="font-mono text-2xl font-bold text-[#4ADE80] tracking-wider">
+                        {zone.code}
+                      </span>
+                      <span className="font-onest font-semibold text-sm text-white mt-1">
+                        {zone.name}
+                      </span>
+                    </div>
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#24082C]/85 via-[#24082C]/20 to-transparent pointer-events-none" />
 
-                <div className="pt-4 mt-4 border-t border-[#0A2129]/10 flex items-center justify-between text-xs font-semibold text-[#0A2129]">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      soundEffects.playClick();
-                      onSelectZone(zone);
-                    }}
-                    className="group-hover:translate-x-1 transition-transform inline-flex items-center gap-1 cursor-pointer text-left"
-                  >
-                    <span>Detail Regulasi</span>
-                    <ArrowRight className="w-3.5 h-3.5 text-[#00a874]" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      soundEffects.playClick();
-                      onOpenKkprForZone(zone.code);
-                    }}
-                    className="px-3 py-1 rounded-full bg-[#0A2129] hover:bg-[#00FFAF] text-white hover:text-[#0A2129] font-mono text-[11px] transition-colors cursor-pointer"
-                  >
-                    Uji Izin
-                  </button>
+                  <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between text-white font-mono text-xs tabular-nums">
+                    <span>KDB {zone.kdbMax}%</span>
+                    <span aria-hidden="true">·</span>
+                    <span>KLB {zone.klbMax}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>KDH {zone.kdhMin}%</span>
+                    <span aria-hidden="true">·</span>
+                    <span>GSB {zone.gsbMin}m</span>
+                  </div>
+                </button>
+
+                {/* Card Body */}
+                <div className="p-6 flex-1 flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-center gap-2 text-xs text-[#5E4766] mb-2">
+                      <span className="font-mono font-bold text-[#581C67]">
+                        {String(idx + 1).padStart(2, '0')}. {zone.code}
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <span>{zone.categoryLabel}</span>
+                    </div>
+                    <h3 className="font-onest font-bold text-lg text-[#2E0B38] group-hover:text-[#15803D] transition-colors mb-2 leading-snug">
+                      {zone.name}
+                    </h3>
+                    <p className="text-xs text-[#5E4766] line-clamp-2 leading-relaxed">
+                      {zone.description}
+                    </p>
+                  </div>
+
+                  <div className="pt-4 mt-4 border-t border-[#581C67]/10 flex items-center justify-between text-xs font-semibold">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundEffects.playClick();
+                        onSelectZone(zone);
+                      }}
+                      className="inline-flex items-center gap-1.5 text-[#2E0B38] hover:text-[#15803D] cursor-pointer text-left transition-colors"
+                    >
+                      <span>Detail Zonasi</span>
+                      <ArrowRight className="w-3.5 h-3.5 text-[#15803D]" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundEffects.playClick();
+                        onOpenKkprForZone(zone.code);
+                      }}
+                      className="px-3.5 py-1.5 rounded-lg bg-[#2E0B38] hover:bg-[#15803D] text-white font-semibold text-xs transition-colors cursor-pointer"
+                    >
+                      Uji Kaveling
+                    </button>
+                  </div>
                 </div>
-              </div>
-            </article>
-          ))}
+              </article>
+            );
+          })}
         </div>
       </div>
     </section>

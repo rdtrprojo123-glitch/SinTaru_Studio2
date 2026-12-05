@@ -17,8 +17,8 @@ export const SPATIAL_ZONES: SpatialZone[] = [
     gsbMin: 100,
     maxHeight: 0,
     color: 'from-emerald-700/20 to-teal-800/10',
-    accentHex: '#00DF8F',
-    imageUrl: 'https://images.unsplash.com/photo-1511497584788-87676104235f?auto=format&fit=crop&w=1200&q=80',
+    accentHex: '#15803D',
+    imageUrl: '/src/assets/images/zona_konservasi_pesisir_1796484546240.jpg',
     subZones: [
       { code: 'SP-KONS', name: 'Suaka Pesisir & Mangrove (Grabag–Ngombol–Purwodadi)', specificRules: 'Sempadan pantai minimal 100 meter dari titik pasang tertinggi.' },
       { code: 'LGE-4', name: 'Kawasan Imbuhan Air Tanah & Mata Air (59 Titik)', specificRules: 'Radius 200 meter sekitar mata air dilarang pengeboran dan kegiatan yang mengurangi debit air.' }
@@ -40,8 +40,8 @@ export const SPATIAL_ZONES: SpatialZone[] = [
     gsbMin: 10,
     maxHeight: 2,
     color: 'from-amber-600/20 to-yellow-600/10',
-    accentHex: '#eab308',
-    imageUrl: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1200&q=80',
+    accentHex: '#65A30D',
+    imageUrl: '/src/assets/images/zona_kp2b_sawah_1796484546468.jpg',
     subZones: [
       { code: 'KP2B', name: 'Lahan Pertanian Pangan Berkelanjutan (16 Kecamatan)', specificRules: 'Dipertahankan abadi untuk ketahanan pangan Kabupaten Purworejo.' },
       { code: 'TP-NON', name: 'Tanaman Pangan Non-KP2B', specificRules: 'Ketentuan intensitas KDB maks 40%, KLB maks 0,6, KDH min 60%.' }
@@ -62,9 +62,9 @@ export const SPATIAL_ZONES: SpatialZone[] = [
     kdhMin: 30,
     gsbMin: 8,
     maxHeight: 4,
-    color: 'from-emerald-500/20 to-teal-500/10',
-    accentHex: '#10b981',
-    imageUrl: 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1200&q=80',
+    color: 'from-purple-700/20 to-emerald-600/10',
+    accentHex: '#7E22CE',
+    imageUrl: '/src/assets/images/zona_permukiman_purworejo_1796484546601.jpg',
     subZones: [
       { code: 'PK', name: 'Permukiman Perkotaan (9.654 Ha)', specificRules: 'KDB maks 70%, KLB maks 4,5, KDH min 30% (Purworejo, Kutoarjo, Banyuurip, Bayan, Gebang, Loano).' },
       { code: 'PD', name: 'Permukiman Perdesaan (18.863 Ha)', specificRules: 'KDB maks 65%, KLB maks 2,5, KDH min 35% di seluruh wilayah perdesaan.' }
@@ -85,9 +85,9 @@ export const SPATIAL_ZONES: SpatialZone[] = [
     kdhMin: 60,
     gsbMin: 15,
     maxHeight: 3,
-    color: 'from-cyan-500/20 to-blue-600/10',
-    accentHex: '#06b6d4',
-    imageUrl: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80',
+    color: 'from-fuchsia-700/20 to-purple-700/10',
+    accentHex: '#A21CAF',
+    imageUrl: '/src/assets/images/zona_pariwisata_menoreh_1796484547550.jpg',
     subZones: [
       { code: 'W-ALAM', name: 'Pariwisata Alam Dataran Tinggi (Kaligesing–Bener–Loano)', specificRules: 'KDB maks 20%, KLB maks 0,2, KDH min 80% menjaga daya dukung lereng.' },
       { code: 'W-BUAT', name: 'Pariwisata Budaya/Buatan Dataran Rendah', specificRules: 'KDB maks 70%, KLB maks 2,5, KDH min 30% dengan standar arsitektur lokal.' }
@@ -108,9 +108,9 @@ export const SPATIAL_ZONES: SpatialZone[] = [
     kdhMin: 30,
     gsbMin: 15,
     maxHeight: 4,
-    color: 'from-blue-600/20 to-indigo-600/10',
-    accentHex: '#3b82f6',
-    imageUrl: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1200&q=80',
+    color: 'from-purple-900/20 to-slate-800/10',
+    accentHex: '#581C87',
+    imageUrl: '/src/assets/images/zona_industri_yia_1796484547097.jpg',
     subZones: [
       { code: 'KPI-SEL', name: 'KSK Industri Purwodadi–Ngombol–Grabag', specificRules: 'KDB maks 70%, KLB maks 2,5, KDH min 30% wajib IPAL terpadu.' },
       { code: 'KPI-UT', name: 'Sentra Industri Bayan–Gebang–Bener–Kemiri', specificRules: 'Mendukung hilirisasi komoditas unggulan perkebunan & pertanian.' }
