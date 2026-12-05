@@ -396,11 +396,12 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
   const [selectedPolaCodeFilter, setSelectedPolaCodeFilter] = useState<string | null>(null);
   const [polaRuangCounts, setPolaRuangCounts] = useState<Record<string, number>>({});
 
-  // Struktur Ruang Layer State
-  const [showStrukturRuang, setShowStrukturRuang] = useState<boolean>(false);
-  const [strukturRuangOpacity, setStrukturRuangOpacity] = useState<number>(0.75);
+  // Struktur Ruang Layer State (auto-loaded from /struktur_ruang.json)
+  const [showStrukturRuang, setShowStrukturRuang] = useState<boolean>(true);
+  const [strukturRuangOpacity, setStrukturRuangOpacity] = useState<number>(0.9);
   const [isStrukturRuangLoaded, setIsStrukturRuangLoaded] = useState<boolean>(false);
-  const [strukturRuangFileName, setStrukturRuangFileName] = useState<string>('');
+  const [strukturRuangFileName, setStrukturRuangFileName] = useState<string>('struktur_ruang.json');
+  const [strukturRuangTotalFeatures, setStrukturRuangTotalFeatures] = useState<number>(0);
   const [strukturRuangSearch, setStrukturRuangSearch] = useState<string>('');
 
   const [showIzinOnline, setShowIzinOnline] = useState<boolean>(true);
@@ -681,10 +682,10 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
         if (!map.hasLayer(strukturRuangLayerRef.current)) {
           strukturRuangLayerRef.current.addTo(map);
         }
-        strukturRuangLayerRef.current.setStyle({
-          fillOpacity: strukturRuangOpacity,
-          opacity: 0.95
-        });
+        const styleFn = (feature: any) => getStrukturRuangFeatureStyle(feature);
+        strukturRuangLayerRef.current.options.style = styleFn;
+        strukturRuangLayerRef.current.setStyle(styleFn);
+        strukturRuangLayerRef.current.bringToFront();
       }
     }
   }, [showStrukturRuang, strukturRuangOpacity, isStrukturRuangLoaded]);
@@ -733,26 +734,45 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
     };
   };
 
-  // Helper for Struktur Ruang Features Style matching RTRW Standard
+  // Helper for Struktur Ruang Features Style matching RTRW Standard (Sistem Jaringan Transportasi)
   const getStrukturRuangFeatureStyle = (feature: any) => {
     const cat = feature?.properties?._srCategory || '';
     const name = (feature?.properties?.NAMOBJ || feature?.properties?.NAMA_ || feature?.properties?.REMARK || '').toLowerCase();
+    const op = strukturRuangOpacity;
 
-    // 1. Transportasi Darat
+    // 1. Transportasi Darat (9 kelas Sistem Jaringan Transportasi + fallback)
     if (name.includes('arteri') || name.includes('jkp-1') || name.includes('lintas')) {
-      return { color: '#ea580c', weight: 4, opacity: 0.95 }; // Jalan Arteri Primer: Garis tebal Merah/Oranye
+      return { color: '#dc2626', weight: 4, opacity: op }; // Jalan Arteri Primer: Garis tebal Merah
     }
-    if (name.includes('kolektor primer') || name.includes('jkp-2') || (name.includes('kolektor') && !name.includes('sekunder'))) {
-      return { color: '#eab308', weight: 3, opacity: 0.95 }; // Jalan Kolektor Primer: Garis tebal Kuning
+    if (name.includes('kolektor primer') || name.includes('jkp-2')) {
+      return { color: '#ea580c', weight: 3.2, opacity: op }; // Jalan Kolektor Primer: Garis tebal Oranye
+    }
+    if (name.includes('kolektor sekunder')) {
+      return { color: '#f59e0b', weight: 2.5, opacity: op }; // Jalan Kolektor Sekunder: Garis Amber
+    }
+    if (name.includes('kolektor')) {
+      return { color: '#ea580c', weight: 3, opacity: op };
     }
     if (name.includes('strategis')) {
-      return { color: '#22c55e', weight: 2.2, dashArray: '6, 4', opacity: 0.95 }; // Jalan Strategis: Garis putus-putus Hijau
+      return { color: '#16a34a', weight: 2.5, dashArray: '6, 4', opacity: op }; // Jalan Strategis: Garis putus-putus Hijau
     }
     if (name.includes('kereta') || name.includes('ka ') || name.includes('rel')) {
-      return { color: '#000000', weight: 2.5, dashArray: '8, 4', opacity: 0.95 }; // Kereta Api (Rencana): Putus-putus Hitam
+      return { color: '#0f172a', weight: 2.8, dashArray: '8, 4', opacity: op }; // Jaringan Jalur Kereta Api Antarkota: Putus-putus Hitam
     }
-    if (name.includes('lokal') || name.includes('lingkungan') || name.includes('sekunder')) {
-      return { color: '#facc15', weight: 1.8, opacity: 0.9 }; // Jalan Lokal Primer: Garis tipis Kuning
+    if (name.includes('lokal primer')) {
+      return { color: '#eab308', weight: 2, opacity: op }; // Jalan Lokal Primer: Kuning Emas
+    }
+    if (name.includes('lokal sekunder') || name.includes('lokal')) {
+      return { color: '#ca8a04', weight: 1.5, opacity: op }; // Jalan Lokal Sekunder: Kuning Kecokelatan
+    }
+    if (name.includes('lingkungan')) {
+      return { color: '#64748b', weight: 1.2, opacity: Math.max(0.25, op * 0.85) }; // Jalan Lingkungan Sekunder: Abu-abu Slate
+    }
+    if (name.includes('khusus')) {
+      return { color: '#7c3aed', weight: 2.2, dashArray: '4, 3', opacity: op }; // Jalan Khusus: Putus-putus Ungu
+    }
+    if (name.includes('sekunder')) {
+      return { color: '#facc15', weight: 1.6, opacity: op };
     }
 
     // 2. Transportasi Laut
@@ -1101,13 +1121,25 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
     fetchOptionalGeoJson('/struktur_ruang.json')
       .then((data) => {
         if (!data) return;
-        const layer = L.geoJSON(data, {
+        const validFeatures = (data.features || []).filter(
+          (f: any) => f && f.geometry && Array.isArray(f.geometry.coordinates) && f.geometry.coordinates.length > 0
+        );
+        if (validFeatures.length === 0) return;
+
+        const cleanData = { ...data, features: validFeatures };
+        if (strukturRuangLayerRef.current && mapInstanceRef.current?.hasLayer(strukturRuangLayerRef.current)) {
+          mapInstanceRef.current.removeLayer(strukturRuangLayerRef.current);
+        }
+
+        const layer = L.geoJSON(cleanData, {
           style: (feature) => getStrukturRuangFeatureStyle(feature),
           pointToLayer: (feature, latlng) => getStrukturRuangPointMarker(feature, latlng),
           onEachFeature: (feature, l) => {
             const p = feature?.properties || {};
-            const name = p.NAMOBJ || p.NAMA_ || p.REMARK || 'Jaringan Struktur Ruang';
-            const cat = (p._srCategory || '').replace(/_/g, ' ');
+            const name = p.NAMOBJ || p.NAMA_ || p.REMARK || 'Sistem Jaringan Transportasi';
+            const cat = p._srCategory
+              ? String(p._srCategory).replace(/_/g, ' ')
+              : 'Sistem Jaringan Transportasi';
             l.bindTooltip(
               `<div style="font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif; font-size: 11.5px; min-width: 175px; color: #0f172a; padding: 2px;">
                 <strong style="color: #0f172a; font-size: 12px; font-weight: 800; display: block; margin-bottom: 3px;">${name}</strong>
@@ -1121,6 +1153,7 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
           }
         });
         strukturRuangLayerRef.current = layer;
+        setStrukturRuangTotalFeatures(validFeatures.length);
         setIsStrukturRuangLoaded(true);
         setStrukturRuangFileName('struktur_ruang.json');
       })
@@ -1174,16 +1207,26 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
     reader.onload = (event) => {
       try {
         const parsed = JSON.parse(event.target?.result as string);
+        const validFeatures = (parsed?.features || []).filter(
+          (f: any) => f && f.geometry && Array.isArray(f.geometry.coordinates) && f.geometry.coordinates.length > 0
+        );
+        if (validFeatures.length === 0) {
+          setUploadError('File JSON Struktur Ruang kosong atau tidak memiliki geometri GeoJSON yang valid.');
+          return;
+        }
+        const cleanData = { ...parsed, features: validFeatures };
         if (strukturRuangLayerRef.current && currentMap.hasLayer(strukturRuangLayerRef.current)) {
           currentMap.removeLayer(strukturRuangLayerRef.current);
         }
-        const layer = L.geoJSON(parsed, {
+        const layer = L.geoJSON(cleanData, {
           style: (feature) => getStrukturRuangFeatureStyle(feature),
           pointToLayer: (feature, latlng) => getStrukturRuangPointMarker(feature, latlng),
           onEachFeature: (feature, l) => {
             const p = feature?.properties || {};
             const name = p.NAMOBJ || p.NAMA_ || p.REMARK || p.FUNGSI || 'Struktur Ruang';
-            const cat = (p._srCategory || '').replace(/_/g, ' ');
+            const cat = p._srCategory
+              ? String(p._srCategory).replace(/_/g, ' ')
+              : 'Sistem Jaringan Transportasi';
             l.bindTooltip(
               `<div style="font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif; font-size: 11.5px; min-width: 175px; color: #0f172a; padding: 2px;">
                 <strong style="color: #0f172a; font-size: 12px; font-weight: 800; display: block; margin-bottom: 3px;">${name}</strong>
@@ -1198,7 +1241,9 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
         });
         strukturRuangLayerRef.current = layer;
         layer.addTo(currentMap);
+        layer.bringToFront();
         currentMap.fitBounds(layer.getBounds(), { padding: [30, 30] });
+        setStrukturRuangTotalFeatures(validFeatures.length);
         setIsStrukturRuangLoaded(true);
         setShowStrukturRuang(true);
         setStrukturRuangFileName(file.name);
@@ -2458,9 +2503,13 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
                           title="Transparansi Layer Struktur Ruang"
                         />
                         <span className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded ${
-                          isStrukturRuangLoaded ? 'bg-indigo-100 text-indigo-700' : 'bg-amber-100 text-amber-700'
+                          isStrukturRuangLoaded
+                            ? showStrukturRuang
+                              ? 'bg-indigo-100 text-indigo-700'
+                              : 'bg-slate-200 text-slate-700'
+                            : 'bg-amber-100 text-amber-700'
                         }`}>
-                          {isStrukturRuangLoaded ? 'Aktif' : 'Menunggu GeoJSON'}
+                          {isStrukturRuangLoaded ? (showStrukturRuang ? 'Aktif' : 'Siap') : 'Memuat GeoJSON'}
                         </span>
                       </div>
                     </div>
@@ -2469,30 +2518,32 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
                     <div className="pl-6 space-y-2 pt-1 border-t border-slate-200/80 text-[11px] text-slate-700">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <span className="w-2.5 h-2.5 rounded-full bg-[#4f46e5]"></span>
-                          <span>Sistem Pusat Pelayanan (PKL, PPK, PPL)</span>
+                          <span className="w-3 h-1 bg-[#dc2626] rounded-xs"></span>
+                          <span>Jaringan Jalan Arteri &amp; Kolektor</span>
                         </div>
                         <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
                       </div>
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <span className="w-3 h-0.5 bg-[#F59E0B]"></span>
-                          <span>Jaringan Transportasi (Jalan Arteri & Kolektor)</span>
+                          <span className="w-3 h-0.5 bg-[#eab308]"></span>
+                          <span>Jalan Lokal, Lingkungan &amp; Khusus</span>
                         </div>
                         <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
                       </div>
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <span className="w-3 h-0.5 border-t border-dashed border-blue-600"></span>
-                          <span>Jaringan Energi Listrik & Irigasi SDA</span>
+                          <span className="w-3 h-0.5 border-t-2 border-dashed border-[#0f172a]"></span>
+                          <span>Jalan Strategis &amp; Jalur Kereta Api Antarkota</span>
                         </div>
                         <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
                       </div>
 
                       {/* File Upload Trigger for Struktur Ruang */}
                       <div className="pt-1.5 flex items-center justify-between">
-                        <span className="text-[10px] text-slate-500 font-mono truncate max-w-[170px]">
-                          {isStrukturRuangLoaded ? strukturRuangFileName : 'struktur_ruang.json'}
+                        <span className="text-[10px] text-slate-500 font-mono truncate max-w-[190px]">
+                          {isStrukturRuangLoaded
+                            ? `${strukturRuangFileName}${strukturRuangTotalFeatures ? ` (${strukturRuangTotalFeatures} segmen)` : ''}`
+                            : 'struktur_ruang.json'}
                         </span>
                         <label className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-bold cursor-pointer transition-colors shadow-2xs">
                           <UploadCloud className="w-3 h-3" />
@@ -3210,67 +3261,74 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
 
                       {/* 2. SISTEM JARINGAN PRASARANA */}
                       <div className="space-y-3">
-                        {/* A. Jaringan Transportasi Darat */}
+                        {/* A. Sistem Jaringan Transportasi */}
                         <div className="border border-slate-200 rounded-2xl p-3.5 bg-white shadow-2xs space-y-2">
                           <h4 className="font-bold text-[11px] uppercase tracking-wide text-slate-900 border-b border-slate-100 pb-1.5">
-                            A. Jaringan Transportasi Darat
+                            A. Sistem Jaringan Transportasi
                           </h4>
                           <ul className="space-y-2 text-[11px] text-slate-800">
                             <li className="flex items-center justify-between gap-2">
                               <div className="flex items-center gap-2.5">
-                                <div className="w-8 h-1.5 bg-[#ea580c] rounded-xs shrink-0 shadow-2xs" />
+                                <div className="w-8 h-1.5 bg-[#dc2626] rounded-xs shrink-0 shadow-2xs" />
                                 <span>Jalan Arteri Primer</span>
                               </div>
-                              <span className="text-[9px] font-mono text-slate-500">Garis tebal Merah/Oranye</span>
+                              <span className="text-[9px] font-mono text-slate-500">Merah tebal</span>
                             </li>
                             <li className="flex items-center justify-between gap-2">
                               <div className="flex items-center gap-2.5">
-                                <div className="w-8 h-1 bg-[#eab308] rounded-xs shrink-0 shadow-2xs" />
+                                <div className="w-8 h-1 bg-[#ea580c] rounded-xs shrink-0 shadow-2xs" />
                                 <span>Jalan Kolektor Primer</span>
                               </div>
-                              <span className="text-[9px] font-mono text-slate-500">Garis tebal Kuning</span>
+                              <span className="text-[9px] font-mono text-slate-500">Oranye tebal</span>
                             </li>
                             <li className="flex items-center justify-between gap-2">
                               <div className="flex items-center gap-2.5">
-                                <div className="w-8 h-0.5 bg-[#facc15] rounded-xs shrink-0" />
+                                <div className="w-8 h-1 bg-[#f59e0b] rounded-xs shrink-0" />
+                                <span>Jalan Kolektor Sekunder</span>
+                              </div>
+                              <span className="text-[9px] font-mono text-slate-500">Amber</span>
+                            </li>
+                            <li className="flex items-center justify-between gap-2">
+                              <div className="flex items-center gap-2.5">
+                                <div className="w-8 h-0.5 bg-[#eab308] rounded-xs shrink-0" />
                                 <span>Jalan Lokal Primer</span>
                               </div>
-                              <span className="text-[9px] font-mono text-slate-500">Garis tipis Kuning</span>
+                              <span className="text-[9px] font-mono text-slate-500">Kuning emas</span>
                             </li>
                             <li className="flex items-center justify-between gap-2">
                               <div className="flex items-center gap-2.5">
-                                <div className="w-8 h-0.5 border-t-2 border-dashed border-[#22c55e] shrink-0" />
+                                <div className="w-8 h-0.5 bg-[#ca8a04] rounded-xs shrink-0" />
+                                <span>Jalan Lokal Sekunder</span>
+                              </div>
+                              <span className="text-[9px] font-mono text-slate-500">Kuning tipis</span>
+                            </li>
+                            <li className="flex items-center justify-between gap-2">
+                              <div className="flex items-center gap-2.5">
+                                <div className="w-8 h-0.5 border-t-2 border-dashed border-[#16a34a] shrink-0" />
                                 <span>Jalan Strategis</span>
                               </div>
-                              <span className="text-[9px] font-mono text-slate-500">Garis putus-putus Hijau</span>
+                              <span className="text-[9px] font-mono text-slate-500">Putus-putus Hijau</span>
                             </li>
                             <li className="flex items-center justify-between gap-2">
                               <div className="flex items-center gap-2.5">
-                                <div className="w-8 h-0.5 border-t-2 border-dashed border-[#000000] shrink-0" />
-                                <span>Jalur Kereta Api Lintas Selatan Jawa</span>
+                                <div className="w-8 h-0.5 bg-[#64748b] rounded-xs shrink-0" />
+                                <span>Jalan Lingkungan Sekunder</span>
                               </div>
-                              <span className="text-[9px] font-mono text-slate-500">Garis putus-putus Hitam</span>
+                              <span className="text-[9px] font-mono text-slate-500">Abu-abu</span>
                             </li>
                             <li className="flex items-center justify-between gap-2">
                               <div className="flex items-center gap-2.5">
-                                <div className="w-5 h-5 bg-black text-white text-[10px] font-black flex items-center justify-center rounded border border-white shadow-2xs shrink-0">B</div>
-                                <span>Terminal Penumpang Tipe B</span>
+                                <div className="w-8 h-0.5 border-t-2 border-dashed border-[#7c3aed] shrink-0" />
+                                <span>Jalan Khusus</span>
                               </div>
-                              <span className="text-[9px] font-mono text-slate-500">Ikon kotak hitam &quot;B&quot;</span>
+                              <span className="text-[9px] font-mono text-slate-500">Putus-putus Ungu</span>
                             </li>
                             <li className="flex items-center justify-between gap-2">
                               <div className="flex items-center gap-2.5">
-                                <div className="w-5 h-5 bg-black text-white text-[10px] font-black flex items-center justify-center rounded border border-white shadow-2xs shrink-0">C</div>
-                                <span>Terminal Penumpang Tipe C</span>
+                                <div className="w-8 h-0.5 border-t-2 border-dashed border-[#0f172a] shrink-0" />
+                                <span>Jaringan Jalur Kereta Api Antarkota</span>
                               </div>
-                              <span className="text-[9px] font-mono text-slate-500">Ikon kotak hitam &quot;C&quot;</span>
-                            </li>
-                            <li className="flex items-center justify-between gap-2">
-                              <div className="flex items-center gap-2.5">
-                                <div className="w-5 h-5 bg-slate-900 text-white text-[11px] flex items-center justify-center rounded-full border border-white shadow-2xs shrink-0">🚆</div>
-                                <span>Stasiun Kereta Api</span>
-                              </div>
-                              <span className="text-[9px] font-mono text-slate-500">Kutoarjo, Jenar, Wojo</span>
+                              <span className="text-[9px] font-mono text-slate-500">Putus-putus Hitam</span>
                             </li>
                           </ul>
                         </div>
