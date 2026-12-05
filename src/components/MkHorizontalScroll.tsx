@@ -1,8 +1,8 @@
-import React, { useRef, useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { SPATIAL_ZONES } from '../data/zoningData';
 import { SpatialZone } from '../types/spatial';
 import { soundEffects } from '../utils/audio';
-import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import zonaKonservasiImg from '../assets/images/zona_konservasi_pesisir_1796484546240.jpg';
 import zonaKp2bImg from '../assets/images/zona_kp2b_sawah_1796484546468.jpg';
 import zonaPermukimanImg from '../assets/images/zona_permukiman_purworejo_1796484546601.jpg';
@@ -26,103 +26,33 @@ export const MkHorizontalScroll: React.FC<MkHorizontalScrollProps> = ({
   onSelectZone,
   onOpenKkprForZone,
 }) => {
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const trackRef = useRef<HTMLDivElement | null>(null);
-  const [scrollProgress, setScrollProgress] = useState(0);
   const [imgErrors, setImgErrors] = useState<Record<string, boolean>>({});
-
-  useEffect(() => {
-    const handleScroll = () => {
-      const container = containerRef.current;
-      if (!container) return;
-
-      const rect = container.getBoundingClientRect();
-      const containerHeight = container.offsetHeight;
-      const windowHeight = window.innerHeight;
-
-      const totalScrollable = containerHeight - windowHeight;
-      if (totalScrollable <= 0) return;
-
-      const currentScroll = -rect.top;
-      const progress = Math.max(0, Math.min(1, currentScroll / totalScrollable));
-      setScrollProgress(progress);
-    };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  const translateX = scrollProgress * 62;
-
-  const scrollLeft = () => {
-    soundEffects.playClick();
-    if (trackRef.current) {
-      trackRef.current.scrollBy({ left: -420, behavior: 'smooth' });
-    }
-  };
-
-  const scrollRight = () => {
-    soundEffects.playClick();
-    if (trackRef.current) {
-      trackRef.current.scrollBy({ left: 420, behavior: 'smooth' });
-    }
-  };
 
   return (
     <section
-      ref={containerRef}
       id="pola-ruang"
-      className="relative bg-[#FAF7FB] min-h-[240vh] z-10"
-      style={{ isolation: 'isolate' }}
+      className="relative bg-[#FAF7FB] py-20 sm:py-24 px-4 sm:px-8 border-b border-[#581C67]/10"
     >
-      <div className="sticky top-0 h-screen flex flex-col justify-center overflow-hidden px-4 sm:px-8">
-        {/* Clean Section Header & Scroll Arrows */}
-        <div className="max-w-7xl mx-auto w-full flex items-end justify-between mb-6 z-20 gap-4">
-          <div>
-            <p className="text-xs font-medium text-[#581C67] mb-1">
-              Zona Pemanfaatan Ruang
-            </p>
-            <h2 className="font-onest font-bold text-2xl sm:text-3xl text-[#2E0B38]">
-              Pola Ruang Kabupaten Purworejo
-            </h2>
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={scrollLeft}
-              className="w-10 h-10 rounded-xl border border-[#581C67]/20 hover:border-[#581C67] bg-white flex items-center justify-center transition-colors shadow-2xs cursor-pointer"
-              aria-label="Geser ke kiri"
-            >
-              <ChevronLeft className="w-5 h-5 text-[#2E0B38]" />
-            </button>
-            <button
-              type="button"
-              onClick={scrollRight}
-              className="w-10 h-10 rounded-xl border border-[#581C67]/20 hover:border-[#581C67] bg-white flex items-center justify-center transition-colors shadow-2xs cursor-pointer"
-              aria-label="Geser ke kanan"
-            >
-              <ChevronRight className="w-5 h-5 text-[#2E0B38]" />
-            </button>
-          </div>
+      <div className="max-w-7xl mx-auto">
+        {/* Clean Section Header */}
+        <div className="mb-10 sm:mb-12">
+          <p className="text-xs font-medium text-[#581C67] mb-2">
+            Zona Pemanfaatan Ruang
+          </p>
+          <h2 className="font-onest font-bold text-2xl sm:text-4xl text-[#2E0B38] [text-wrap:balance]">
+            Pola Ruang Kabupaten Purworejo
+          </h2>
         </div>
 
-        {/* Horizontal Track */}
-        <div
-          ref={trackRef}
-          className="flex items-stretch gap-6 transition-transform duration-100 ease-out will-change-transform pb-4 overflow-x-auto lg:overflow-visible no-scrollbar"
-          style={{
-            transform: `translate3d(-${translateX}%, 0, 0)`,
-          }}
-        >
+        {/* All Zone Cards Displayed Together in One Page */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
           {/* Intro Card in Deep Mangosteen Purple */}
-          <div className="w-[340px] sm:w-[400px] shrink-0 bg-[#24082C] text-white rounded-2xl p-8 sm:p-10 flex flex-col justify-between border border-[#581C67]/40">
+          <div className="bg-[#24082C] text-white rounded-2xl p-8 flex flex-col justify-between border border-[#581C67]/40">
             <div>
               <p className="text-xs font-medium text-[#4ADE80] mb-3">
                 Klasifikasi Zona Utama
               </p>
-              <h3 className="font-onest font-bold text-3xl sm:text-4xl text-white leading-tight">
+              <h3 className="font-onest font-bold text-3xl text-white leading-tight">
                 Pola Ruang <span className="font-spectral italic font-normal text-[#4ADE80]">Wilayah</span>
               </h3>
               <p className="text-sm text-[#D8C7DE] leading-relaxed mt-4">
@@ -130,7 +60,7 @@ export const MkHorizontalScroll: React.FC<MkHorizontalScrollProps> = ({
               </p>
             </div>
 
-            <div className="pt-6 border-t border-white/15">
+            <div className="pt-6 mt-6 border-t border-white/15">
               <button
                 type="button"
                 onClick={() => {
@@ -151,7 +81,7 @@ export const MkHorizontalScroll: React.FC<MkHorizontalScrollProps> = ({
             return (
               <article
                 key={zone.id}
-                className="w-[320px] sm:w-[380px] shrink-0 bg-white border border-[#581C67]/14 hover:border-[#15803D] rounded-2xl overflow-hidden transition-colors duration-200 flex flex-col justify-between group"
+                className="bg-white border border-[#581C67]/14 hover:border-[#15803D] rounded-2xl overflow-hidden transition-colors duration-200 flex flex-col justify-between group"
               >
                 <button
                   type="button"
@@ -160,7 +90,7 @@ export const MkHorizontalScroll: React.FC<MkHorizontalScrollProps> = ({
                     onSelectZone(zone);
                   }}
                   aria-label={`Lihat detail zona ${zone.name}`}
-                  className="relative h-56 overflow-hidden bg-[#2E0B38] w-full text-left cursor-pointer block"
+                  className="relative h-52 overflow-hidden bg-[#2E0B38] w-full text-left cursor-pointer block"
                 >
                   {!imgErrors[zone.id] ? (
                     <img
@@ -213,14 +143,14 @@ export const MkHorizontalScroll: React.FC<MkHorizontalScrollProps> = ({
                     </p>
                   </div>
 
-                  <div className="pt-4 mt-4 border-t border-[#581C67]/10 flex items-center justify-between text-xs font-semibold">
+                  <div className="pt-4 mt-4 border-t border-[#581C67]/10 flex items-center justify-between text-xs font-semibold gap-2">
                     <button
                       type="button"
                       onClick={() => {
                         soundEffects.playClick();
                         onSelectZone(zone);
                       }}
-                      className="inline-flex items-center gap-1.5 text-[#2E0B38] hover:text-[#15803D] cursor-pointer text-left transition-colors"
+                      className="inline-flex items-center gap-1.5 text-[#2E0B38] hover:text-[#15803D] cursor-pointer text-left transition-colors whitespace-nowrap shrink-0"
                     >
                       <span>Detail Zonasi</span>
                       <ArrowRight className="w-3.5 h-3.5 text-[#15803D]" />
@@ -231,9 +161,9 @@ export const MkHorizontalScroll: React.FC<MkHorizontalScrollProps> = ({
                         soundEffects.playClick();
                         onOpenKkprForZone(zone.code);
                       }}
-                      className="px-3.5 py-1.5 rounded-lg bg-[#2E0B38] hover:bg-[#15803D] text-white font-semibold text-xs transition-colors cursor-pointer"
+                      className="px-3.5 py-1.5 rounded-lg bg-[#2E0B38] hover:bg-[#15803D] text-white font-semibold text-xs transition-colors cursor-pointer whitespace-nowrap shrink-0"
                     >
-                      Uji Kaveling
+                      Simulasi Intensitas
                     </button>
                   </div>
                 </div>

@@ -4,11 +4,10 @@ import { ArrowUp, Phone, ArrowUpRight, Compass } from 'lucide-react';
 
 interface MkFooterProps {
   onOpenKkprCalc: () => void;
-  onOpenGisMap: () => void;
   onOpenCekItr?: () => void;
 }
 
-export const MkFooter: React.FC<MkFooterProps> = ({ onOpenKkprCalc, onOpenGisMap, onOpenCekItr }) => {
+export const MkFooter: React.FC<MkFooterProps> = ({ onOpenKkprCalc, onOpenCekItr }) => {
   const scrollToTop = () => {
     soundEffects.playClick();
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -97,25 +96,27 @@ export const MkFooter: React.FC<MkFooterProps> = ({ onOpenKkprCalc, onOpenGisMap
                 Alat Bantu Penataan Ruang
               </p>
               <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    soundEffects.playClick();
-                    onOpenGisMap();
-                  }}
-                  className="px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-semibold text-white transition-colors cursor-pointer"
-                >
-                  Pratinjau Kaveling
-                </button>
+                {onOpenCekItr && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundEffects.playClick();
+                      onOpenCekItr();
+                    }}
+                    className="px-3.5 py-2 rounded-lg bg-[#15803D] hover:bg-[#166534] text-xs font-semibold text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                  >
+                    Cek ITR
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => {
                     soundEffects.playClick();
                     onOpenKkprCalc();
                   }}
-                  className="px-3.5 py-2 rounded-lg bg-[#15803D] hover:bg-[#166534] text-xs font-semibold text-white transition-colors cursor-pointer"
+                  className="px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-semibold text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 >
-                  Simulasi KKPR
+                  Simulasi Intensitas Bangunan
                 </button>
               </div>
             </div>

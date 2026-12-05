@@ -49,7 +49,7 @@ export const MkCta: React.FC<MkCtaProps> = ({ onOpenKkprCalc, onOpenCekItr }) =>
                 className="inline-flex items-center gap-2 bg-white/10 hover:bg-white/15 border border-white/20 text-white font-semibold text-sm sm:text-base px-6 py-4 rounded-xl transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
                 <Calculator className="w-4 h-4 text-[#4ADE80]" />
-                <span>Simulasi KKPR</span>
+                <span>Simulasi Intensitas Bangunan</span>
               </button>
             </div>
           </div>

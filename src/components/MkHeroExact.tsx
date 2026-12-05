@@ -1,17 +1,15 @@
 import React from 'react';
 import { soundEffects } from '../utils/audio';
-import { Compass, ArrowRight, Calculator, MapPin } from 'lucide-react';
+import { Compass, ArrowRight, Calculator } from 'lucide-react';
 import heroManggisImg from '../assets/images/hero_purworejo_manggis_1796484547176.jpg';
 
 interface MkHeroExactProps {
   onOpenKkprCalc: () => void;
-  onOpenGisMap: () => void;
   onOpenCekItr: () => void;
 }
 
 export const MkHeroExact: React.FC<MkHeroExactProps> = ({
   onOpenKkprCalc,
-  onOpenGisMap,
   onOpenCekItr,
 }) => {
   return (
@@ -70,7 +68,7 @@ export const MkHeroExact: React.FC<MkHeroExactProps> = ({
             }}
             className="px-4 py-2 rounded-lg border border-[#581C67]/25 hover:border-[#581C67] bg-white hover:bg-[#F3ECF6] text-[#2E0B38] font-semibold text-xs sm:text-sm transition-colors cursor-pointer whitespace-nowrap shrink-0"
           >
-            Simulasi KKPR
+            Simulasi Intensitas Bangunan
           </button>
         </div>
       </header>
@@ -107,18 +105,6 @@ export const MkHeroExact: React.FC<MkHeroExactProps> = ({
               <Compass className="w-6 h-6 shrink-0" />
               <span>Cek ITR — Buka Peta Tata Ruang</span>
               <ArrowRight className="w-5 h-5 shrink-0" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                soundEffects.playClick();
-                onOpenGisMap();
-              }}
-              className="inline-flex items-center justify-center gap-2 bg-white hover:bg-[#F3ECF6] text-[#2E0B38] border border-[#581C67]/20 hover:border-[#581C67] font-semibold text-sm sm:text-base px-6 py-4 rounded-2xl transition-colors cursor-pointer whitespace-nowrap shrink-0"
-            >
-              <MapPin className="w-4 h-4 text-[#581C67]" />
-              <span>Pratinjau Kaveling</span>
             </button>
           </div>
 

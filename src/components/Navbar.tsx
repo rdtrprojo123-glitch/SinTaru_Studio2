@@ -109,7 +109,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenKkprCalc }) => {
             data-cursor="SIMULATE"
           >
             <Calculator className="w-3.5 h-3.5" />
-            <span className="font-semibold">Simulasi KKPR</span>
+            <span className="font-semibold">Simulasi Intensitas Bangunan</span>
           </button>
 
           {/* Mobile menu toggle */}

@@ -1,16 +1,14 @@
 import React from 'react';
 import { soundEffects } from '../utils/audio';
-import { Layers, MapPin, Calculator, FileCheck2, ArrowUpRight } from 'lucide-react';
+import { Layers, MapPin, Calculator, ArrowUpRight } from 'lucide-react';
 
 interface MkServicesDarkProps {
   onOpenKkprCalc: () => void;
-  onOpenGisMap: () => void;
   onOpenCekItr: () => void;
 }
 
 export const MkServicesDark: React.FC<MkServicesDarkProps> = ({
   onOpenKkprCalc,
-  onOpenGisMap,
   onOpenCekItr,
 }) => {
   const services = [
@@ -31,18 +29,10 @@ export const MkServicesDark: React.FC<MkServicesDarkProps> = ({
       action: onOpenCekItr,
     },
     {
-      title: 'Pratinjau Kaveling & Batas Wilayah',
-      caseLabel: 'Analisis Lokasi',
-      caseName: '16 Kecamatan · 469 Desa',
-      desc: 'Identifikasi letak bidang tanah terhadap batas administrasi desa dan kecamatan beserta pencarian titik koordinat desimal maupun DMS.',
-      icon: FileCheck2,
-      action: onOpenGisMap,
-    },
-    {
-      title: 'Simulasi Kelayakan Pemanfaatan Ruang',
-      caseLabel: 'Intensitas Bangunan',
+      title: 'Simulasi Intensitas Bangunan',
+      caseLabel: 'Ketentuan Teknis',
       caseName: 'KDB, KLB, KDH & GSB',
-      desc: 'Perhitungan mandiri ketentuan teknis bangunan dan kesesuaian kegiatan usaha sebelum pengajuan Kesesuaian Kegiatan Pemanfaatan Ruang (KKPR).',
+      desc: 'Perhitungan mandiri ketentuan teknis intensitas bangunan dan kesesuaian kegiatan usaha sesuai zona rencana ruang di Kabupaten Purworejo.',
       icon: Calculator,
       action: onOpenKkprCalc,
     },

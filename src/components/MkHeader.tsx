@@ -59,7 +59,7 @@ export const MkHeader: React.FC<MkHeaderProps> = ({ onOpenKkprCalc, onOpenCekItr
             }}
             className="px-4 py-2.5 rounded-xl border border-[#581C67]/25 hover:border-[#581C67] bg-white text-[#2E0B38] text-xs sm:text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
           >
-            Simulasi KKPR
+            Simulasi Intensitas Bangunan
           </button>
         </div>
       </div>

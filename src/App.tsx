@@ -8,9 +8,7 @@ import { MkFooter } from './components/MkFooter';
 import { CekItrPage } from './components/CekItrPage';
 import { KkprCalculatorModal } from './components/KkprCalculatorModal';
 import { ZoneDetailModal } from './components/ZoneDetailModal';
-import { GisMapModal } from './components/GisMapModal';
 import { SpatialZone, ParcelInfo } from './types/spatial';
-import { SAMPLE_PARCELS } from './data/zoningData';
 
 export default function App() {
   const [currentView, setCurrentView] = useState<'home' | 'cek-itr'>(() => {
@@ -21,9 +19,7 @@ export default function App() {
   });
 
   const [selectedZone, setSelectedZone] = useState<SpatialZone | null>(null);
-  const [selectedParcel, setSelectedParcel] = useState<ParcelInfo | null>(SAMPLE_PARCELS[0]);
   const [isKkprOpen, setIsKkprOpen] = useState(false);
-  const [isGisMapOpen, setIsGisMapOpen] = useState(false);
   const [prefillKkprZoneCode, setPrefillKkprZoneCode] = useState<string | undefined>(undefined);
   const [prefillKkprParcel, setPrefillKkprParcel] = useState<ParcelInfo | null>(null);
 
@@ -63,12 +59,6 @@ export default function App() {
     setIsKkprOpen(true);
   };
 
-  const handleOpenKkprForParcel = (parcel: ParcelInfo) => {
-    setPrefillKkprParcel(parcel);
-    setPrefillKkprZoneCode(parcel.currentZoneCode);
-    setIsKkprOpen(true);
-  };
-
   if (currentView === 'cek-itr') {
     return (
       <div className="min-h-screen bg-[#24082C] text-white font-onest selection:bg-[#15803D] selection:text-white overflow-x-hidden">
@@ -98,11 +88,10 @@ export default function App() {
       {/* Hero Section with prominent Cek ITR primary CTA */}
       <MkHeroExact
         onOpenKkprCalc={handleOpenKkprGeneral}
-        onOpenGisMap={() => setIsGisMapOpen(true)}
         onOpenCekItr={handleOpenCekItr}
       />
 
-      {/* Pola Ruang Showcase */}
+      {/* Pola Ruang Showcase (Single-page grid without horizontal scroll) */}
       <MkHorizontalScroll
         onSelectZone={(zone) => setSelectedZone(zone)}
         onOpenKkprForZone={handleOpenKkprForZone}
@@ -111,7 +100,6 @@ export default function App() {
       {/* Pilar Layanan Tata Ruang */}
       <MkServicesDark
         onOpenKkprCalc={handleOpenKkprGeneral}
-        onOpenGisMap={() => setIsGisMapOpen(true)}
         onOpenCekItr={handleOpenCekItr}
       />
 
@@ -127,7 +115,6 @@ export default function App() {
       {/* Footer */}
       <MkFooter
         onOpenKkprCalc={handleOpenKkprGeneral}
-        onOpenGisMap={() => setIsGisMapOpen(true)}
         onOpenCekItr={handleOpenCekItr}
       />
 
@@ -143,14 +130,6 @@ export default function App() {
         onClose={() => setIsKkprOpen(false)}
         prefillParcel={prefillKkprParcel}
         prefillZoneCode={prefillKkprZoneCode}
-      />
-
-      <GisMapModal
-        isOpen={isGisMapOpen}
-        onClose={() => setIsGisMapOpen(false)}
-        selectedParcel={selectedParcel}
-        onSelectParcel={(parcel) => setSelectedParcel(parcel)}
-        onOpenKkprForParcel={handleOpenKkprForParcel}
       />
     </div>
   );
