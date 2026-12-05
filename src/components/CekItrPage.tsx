@@ -91,6 +91,7 @@ interface ClickedItrResult {
   aturan?: AturanZonasiItem;
   polygonProps?: any;
   isOutsideBoneBolango?: boolean;
+  sourceLayer?: string;
 }
 
 // 16 Kecamatan Kabupaten Purworejo (Perda No. 10 Tahun 2021 tentang RTRW 2021–2041)
@@ -373,6 +374,8 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
 
   // Pola Ruang & Struktur Ruang Layer Refs
   const polaRuangLayerRef = useRef<L.GeoJSON | null>(null);
+  const rdtrPwjKtaLayerRef = useRef<L.GeoJSON | null>(null);
+  const rdtrYiaLayerRef = useRef<L.GeoJSON | null>(null);
   const strukturRuangLayerRef = useRef<L.GeoJSON | null>(null);
 
   // UI State matching Modern GIS Portal Reference
@@ -386,12 +389,21 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
   const [showBatasDesa, setShowBatasDesa] = useState<boolean>(true);
   const [isAdminLayersLoaded, setIsAdminLayersLoaded] = useState<boolean>(false);
 
-  // Pola Ruang Layer State (auto-loaded from /pola_ruang.json)
+  // Pola Ruang Layer & 3 Sub-Layers State
   const [showPolaRuang, setShowPolaRuang] = useState<boolean>(true);
+  const [showPolaRtrw, setShowPolaRtrw] = useState<boolean>(true);
+  const [showPolaRdtrPwjKta, setShowPolaRdtrPwjKta] = useState<boolean>(true);
+  const [showPolaRdtrYia, setShowPolaRdtrYia] = useState<boolean>(false);
   const [polaRuangOpacity, setPolaRuangOpacity] = useState<number>(0.75);
   const [isPolaRuangLoaded, setIsPolaRuangLoaded] = useState<boolean>(false);
   const [polaRuangFileName, setPolaRuangFileName] = useState<string>('pola_ruang.json');
   const [polaRuangTotalFeatures, setPolaRuangTotalFeatures] = useState<number>(0);
+  const [isRdtrPwjKtaLoaded, setIsRdtrPwjKtaLoaded] = useState<boolean>(false);
+  const [rdtrPwjKtaFileName, setRdtrPwjKtaFileName] = useState<string>('RDTR_PWJ-KTA.json');
+  const [rdtrPwjKtaTotalFeatures, setRdtrPwjKtaTotalFeatures] = useState<number>(0);
+  const [isRdtrYiaLoaded, setIsRdtrYiaLoaded] = useState<boolean>(false);
+  const [rdtrYiaFileName, setRdtrYiaFileName] = useState<string>('');
+  const [rdtrYiaTotalFeatures, setRdtrYiaTotalFeatures] = useState<number>(0);
   const [polaRuangSearch, setPolaRuangSearch] = useState<string>('');
   const [selectedPolaCodeFilter, setSelectedPolaCodeFilter] = useState<string | null>(null);
   const [polaRuangCounts, setPolaRuangCounts] = useState<Record<string, number>>({});
@@ -624,6 +636,12 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
     if (polaRuangLayerRef.current && map.hasLayer(polaRuangLayerRef.current)) {
       polaRuangLayerRef.current.bringToFront();
     }
+    if (rdtrPwjKtaLayerRef.current && map.hasLayer(rdtrPwjKtaLayerRef.current)) {
+      rdtrPwjKtaLayerRef.current.bringToFront();
+    }
+    if (rdtrYiaLayerRef.current && map.hasLayer(rdtrYiaLayerRef.current)) {
+      rdtrYiaLayerRef.current.bringToFront();
+    }
     if (strukturRuangLayerRef.current && map.hasLayer(strukturRuangLayerRef.current)) {
       strukturRuangLayerRef.current.bringToFront();
     }
@@ -643,30 +661,46 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
     }
   }, [showAdministrasi]);
 
-  // Pola Ruang Layer Visibility & Opacity Effect
+  // Pola Ruang 3 Sub-Layers Visibility & Opacity Effect
   useEffect(() => {
     if (!mapInstanceRef.current) return;
     const map = mapInstanceRef.current;
+    const styleFn = (feature: any) => getPolaRuangFeatureStyle(feature, polaRuangOpacity);
 
-    if (!showPolaRuang) {
-      if (polaRuangLayerRef.current && map.hasLayer(polaRuangLayerRef.current)) {
-        map.removeLayer(polaRuangLayerRef.current);
-      }
-    } else {
-      if (polaRuangLayerRef.current) {
-        if (!map.hasLayer(polaRuangLayerRef.current)) {
-          polaRuangLayerRef.current.addTo(map);
+    const syncPolaSubLayer = (layer: L.GeoJSON | null, visible: boolean) => {
+      if (!layer) return;
+      if (!visible) {
+        if (map.hasLayer(layer)) {
+          map.removeLayer(layer);
         }
-        const styleFn = (feature: any) => getPolaRuangFeatureStyle(feature, polaRuangOpacity);
-        polaRuangLayerRef.current.options.style = styleFn;
-        polaRuangLayerRef.current.setStyle(styleFn);
-        polaRuangLayerRef.current.bringToFront();
-        if (strukturRuangLayerRef.current && map.hasLayer(strukturRuangLayerRef.current)) {
-          strukturRuangLayerRef.current.bringToFront();
+      } else {
+        if (!map.hasLayer(layer)) {
+          layer.addTo(map);
         }
+        layer.options.style = styleFn;
+        layer.setStyle(styleFn);
+        layer.bringToFront();
       }
+    };
+
+    syncPolaSubLayer(polaRuangLayerRef.current, showPolaRuang && showPolaRtrw);
+    syncPolaSubLayer(rdtrPwjKtaLayerRef.current, showPolaRuang && showPolaRdtrPwjKta);
+    syncPolaSubLayer(rdtrYiaLayerRef.current, showPolaRuang && showPolaRdtrYia);
+
+    if (strukturRuangLayerRef.current && map.hasLayer(strukturRuangLayerRef.current)) {
+      strukturRuangLayerRef.current.bringToFront();
     }
-  }, [showPolaRuang, polaRuangOpacity, selectedPolaCodeFilter, isPolaRuangLoaded]);
+  }, [
+    showPolaRuang,
+    showPolaRtrw,
+    showPolaRdtrPwjKta,
+    showPolaRdtrYia,
+    polaRuangOpacity,
+    selectedPolaCodeFilter,
+    isPolaRuangLoaded,
+    isRdtrPwjKtaLoaded,
+    isRdtrYiaLoaded
+  ]);
 
   // Struktur Ruang Layer Visibility & Opacity Effect
   useEffect(() => {
@@ -990,7 +1024,11 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
     }).bindTooltip(`<strong>${rawName || 'Simpul Struktur Ruang'}</strong>`, { sticky: true });
   };
 
-  const createPolaRuangGeoJsonLayer = (data: any) => {
+  const createPolaRuangGeoJsonLayer = (
+    data: any,
+    sourceLayerLabel: string = 'Rencana Tata Ruang Wilayah Kab. Purworejo'
+  ) => {
+    const isRdtr = sourceLayerLabel.toLowerCase().includes('rdtr');
     const layer = L.geoJSON(data, {
       style: (feature) => getPolaRuangFeatureStyle(feature, polaRuangOpacity),
       onEachFeature: (feature, l) => {
@@ -1011,7 +1049,9 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
             const statusVal: 'SESUAI' | 'BERSYARAT' | 'TIDAK_DIIZINKAN' =
               isKonservasi || isLindung ? 'BERSYARAT' : 'SESUAI';
             const statusLabelVal = isLindung
-              ? 'Pemanfaatan Bersyarat Ketat (Kawasan Lindung Perda 10/2021)'
+              ? `Pemanfaatan Bersyarat Ketat (${isRdtr ? sourceLayerLabel : 'Kawasan Lindung Perda 10/2021'})`
+              : isRdtr
+              ? `Sesuai Arahan ${sourceLayerLabel}`
               : 'Sesuai Arahan RTRW Kab. Purworejo';
 
             const matchedDesa = findFeatureAtCoordinate(
@@ -1067,7 +1107,8 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
               permitRecommendations: aturan.ketentuanPemanfaatan.diperbolehkan || [],
               aturan: aturan,
               polygonProps: p,
-              isOutsideBoneBolango: false
+              isOutsideBoneBolango: false,
+              sourceLayer: sourceLayerLabel
             });
             setActiveDrawer(null);
           }
@@ -1087,7 +1128,7 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
     return { layer, nextCounts, totalFeatures: Array.isArray(data.features) ? data.features.length : 0 };
   };
 
-  // Check and auto-load Pola Ruang and Struktur Ruang JSON from /public
+  // Check and auto-load Pola Ruang (RTRW & RDTR) and Struktur Ruang JSON from /public
   useEffect(() => {
     const fetchOptionalGeoJson = async (url: string) => {
       try {
@@ -1107,7 +1148,10 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
         if (polaRuangLayerRef.current && mapInstanceRef.current?.hasLayer(polaRuangLayerRef.current)) {
           mapInstanceRef.current.removeLayer(polaRuangLayerRef.current);
         }
-        const { layer, nextCounts, totalFeatures } = createPolaRuangGeoJsonLayer(data);
+        const { layer, nextCounts, totalFeatures } = createPolaRuangGeoJsonLayer(
+          data,
+          'Rencana Tata Ruang Wilayah Kab. Purworejo'
+        );
         polaRuangLayerRef.current = layer;
         setPolaRuangCounts(nextCounts);
         setPolaRuangTotalFeatures(totalFeatures);
@@ -1115,7 +1159,32 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
         setPolaRuangFileName('pola_ruang.json');
       })
       .catch((err) => {
-        console.warn('Pola Ruang belum termuat:', err);
+        console.warn('Pola Ruang RTRW belum termuat:', err);
+      });
+
+    fetchOptionalGeoJson('/RDTR_PWJ-KTA.json')
+      .then((data) => {
+        if (!data) return;
+        const validFeatures = (data.features || []).filter(
+          (f: any) => f && f.geometry && Array.isArray(f.geometry.coordinates) && f.geometry.coordinates.length > 0
+        );
+        if (validFeatures.length === 0) return;
+
+        const cleanData = { ...data, features: validFeatures };
+        if (rdtrPwjKtaLayerRef.current && mapInstanceRef.current?.hasLayer(rdtrPwjKtaLayerRef.current)) {
+          mapInstanceRef.current.removeLayer(rdtrPwjKtaLayerRef.current);
+        }
+        const { layer, totalFeatures } = createPolaRuangGeoJsonLayer(
+          cleanData,
+          'RDTR Perkotaan Purworejo-Kutoarjo'
+        );
+        rdtrPwjKtaLayerRef.current = layer;
+        setRdtrPwjKtaTotalFeatures(totalFeatures);
+        setIsRdtrPwjKtaLoaded(true);
+        setRdtrPwjKtaFileName('RDTR_PWJ-KTA.json');
+      })
+      .catch((err) => {
+        console.warn('RDTR Perkotaan Purworejo-Kutoarjo belum termuat:', err);
       });
 
     fetchOptionalGeoJson('/struktur_ruang.json')
@@ -1162,8 +1231,11 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
       });
   }, []);
 
-  // Direct File Upload for Pola Ruang JSON
-  const handleUploadPolaRuangFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+  // Direct File Upload for Pola Ruang Sub-Layers JSON
+  const handleUploadPolaSubLayerFile = (
+    subLayerKey: 'rtrw' | 'rdtr_pwj_kta' | 'rdtr_yia',
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
     const file = e.target.files?.[0];
     if (!file || !mapInstanceRef.current) return;
     const currentMap = mapInstanceRef.current;
@@ -1172,23 +1244,67 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
     reader.onload = (event) => {
       try {
         const parsed = JSON.parse(event.target?.result as string);
-        if (!parsed || !Array.isArray(parsed.features) || parsed.features.length === 0) {
+        const validFeatures = (parsed?.features || []).filter(
+          (f: any) => f && f.geometry && Array.isArray(f.geometry.coordinates) && f.geometry.coordinates.length > 0
+        );
+        if (!parsed || validFeatures.length === 0) {
           setUploadError('File JSON Pola Ruang kosong atau tidak memiliki fitur GeoJSON.');
           return;
         }
-        if (polaRuangLayerRef.current && currentMap.hasLayer(polaRuangLayerRef.current)) {
-          currentMap.removeLayer(polaRuangLayerRef.current);
+        const cleanData = { ...parsed, features: validFeatures };
+
+        if (subLayerKey === 'rtrw') {
+          if (polaRuangLayerRef.current && currentMap.hasLayer(polaRuangLayerRef.current)) {
+            currentMap.removeLayer(polaRuangLayerRef.current);
+          }
+          const { layer, nextCounts, totalFeatures } = createPolaRuangGeoJsonLayer(
+            cleanData,
+            'Rencana Tata Ruang Wilayah Kab. Purworejo'
+          );
+          polaRuangLayerRef.current = layer;
+          layer.addTo(currentMap);
+          setPolaRuangCounts(nextCounts);
+          setPolaRuangTotalFeatures(totalFeatures);
+          setIsPolaRuangLoaded(true);
+          setShowPolaRtrw(true);
+          setPolaRuangFileName(file.name);
+          currentMap.fitBounds(layer.getBounds(), { padding: [30, 30] });
+        } else if (subLayerKey === 'rdtr_pwj_kta') {
+          if (rdtrPwjKtaLayerRef.current && currentMap.hasLayer(rdtrPwjKtaLayerRef.current)) {
+            currentMap.removeLayer(rdtrPwjKtaLayerRef.current);
+          }
+          const { layer, totalFeatures } = createPolaRuangGeoJsonLayer(
+            cleanData,
+            'RDTR Perkotaan Purworejo-Kutoarjo'
+          );
+          rdtrPwjKtaLayerRef.current = layer;
+          layer.addTo(currentMap);
+          setRdtrPwjKtaTotalFeatures(totalFeatures);
+          setIsRdtrPwjKtaLoaded(true);
+          setShowPolaRdtrPwjKta(true);
+          setRdtrPwjKtaFileName(file.name);
+          currentMap.fitBounds(layer.getBounds(), { padding: [30, 30] });
+        } else {
+          if (rdtrYiaLayerRef.current && currentMap.hasLayer(rdtrYiaLayerRef.current)) {
+            currentMap.removeLayer(rdtrYiaLayerRef.current);
+          }
+          const { layer, totalFeatures } = createPolaRuangGeoJsonLayer(
+            cleanData,
+            'RDTR Perbatasan Sekitar Bandara YIA'
+          );
+          rdtrYiaLayerRef.current = layer;
+          layer.addTo(currentMap);
+          setRdtrYiaTotalFeatures(totalFeatures);
+          setIsRdtrYiaLoaded(true);
+          setShowPolaRdtrYia(true);
+          setRdtrYiaFileName(file.name);
+          currentMap.fitBounds(layer.getBounds(), { padding: [30, 30] });
         }
-        const { layer, nextCounts, totalFeatures } = createPolaRuangGeoJsonLayer(parsed);
-        polaRuangLayerRef.current = layer;
-        layer.addTo(currentMap);
-        layer.bringToFront();
-        currentMap.fitBounds(layer.getBounds(), { padding: [30, 30] });
-        setPolaRuangCounts(nextCounts);
-        setPolaRuangTotalFeatures(totalFeatures);
-        setIsPolaRuangLoaded(true);
+
+        if (strukturRuangLayerRef.current && currentMap.hasLayer(strukturRuangLayerRef.current)) {
+          strukturRuangLayerRef.current.bringToFront();
+        }
         setShowPolaRuang(true);
-        setPolaRuangFileName(file.name);
         setUploadError(null);
       } catch (err) {
         setUploadError('File JSON Pola Ruang tidak valid. Pastikan berformat GeoJSON WGS84.');
@@ -1541,7 +1657,24 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
     map.flyTo(targetLatLng, Math.max(map.getZoom(), 16), { duration: 0.9 });
 
     const matchedDesa = findFeatureAtCoordinate(desaGeoJsonLayerRef.current, lat, lng);
-    const matchedPola = findFeatureAtCoordinate(polaRuangLayerRef.current, lat, lng);
+    const matchedRdtrYia =
+      showPolaRuang && showPolaRdtrYia
+        ? findFeatureAtCoordinate(rdtrYiaLayerRef.current, lat, lng)
+        : null;
+    const matchedRdtrPwjKta =
+      !matchedRdtrYia && showPolaRuang && showPolaRdtrPwjKta
+        ? findFeatureAtCoordinate(rdtrPwjKtaLayerRef.current, lat, lng)
+        : null;
+    const matchedRtrw =
+      !matchedRdtrYia && !matchedRdtrPwjKta && showPolaRuang && showPolaRtrw
+        ? findFeatureAtCoordinate(polaRuangLayerRef.current, lat, lng)
+        : null;
+    const matchedPola = matchedRdtrYia || matchedRdtrPwjKta || matchedRtrw;
+    const matchedPolaSource = matchedRdtrYia
+      ? 'RDTR Perbatasan Sekitar Bandara YIA'
+      : matchedRdtrPwjKta
+      ? 'RDTR Perkotaan Purworejo-Kutoarjo'
+      : 'Rencana Tata Ruang Wilayah Kab. Purworejo';
 
     const desaProps = matchedDesa?.properties || {};
     const desaName = desaProps.WADMKD
@@ -1568,6 +1701,7 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
     if (matchedPola) {
       const p = matchedPola.properties || {};
       const aturan = getAturanZonasi(matchedPola);
+      const isRdtr = matchedPolaSource.toLowerCase().includes('rdtr');
       const isLindung = aturan.category === 'Kawasan Lindung';
       const isKonservasi =
         aturan.kodeZona === 'HL' ||
@@ -1578,7 +1712,9 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
       const statusVal: 'SESUAI' | 'BERSYARAT' | 'TIDAK_DIIZINKAN' =
         isKonservasi || isLindung ? 'BERSYARAT' : 'SESUAI';
       const statusLabelVal = isLindung
-        ? 'Pemanfaatan Bersyarat Ketat (Kawasan Lindung Perda 10/2021)'
+        ? `Pemanfaatan Bersyarat Ketat (${isRdtr ? matchedPolaSource : 'Kawasan Lindung Perda 10/2021'})`
+        : isRdtr
+        ? `Sesuai Arahan ${matchedPolaSource}`
         : 'Sesuai Arahan RTRW Kab. Purworejo';
 
       pinColor = aturan.color || '#2563eb';
@@ -1608,7 +1744,8 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
         permitRecommendations: aturan.ketentuanPemanfaatan.diperbolehkan || [],
         aturan: aturan,
         polygonProps: p,
-        isOutsideBoneBolango: false
+        isOutsideBoneBolango: false,
+        sourceLayer: matchedPolaSource
       });
       setActiveDrawer(null);
     } else {
@@ -2009,10 +2146,12 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
               <div className="min-w-0">
                 <div className="flex items-center gap-2 mb-1 flex-wrap">
                   <span className="px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider bg-blue-100 text-blue-800 border border-blue-200">
-                    PERDA NO. 10 TAHUN 2021
+                    {selectedItr.sourceLayer?.toLowerCase().includes('rdtr')
+                      ? 'RDTR KAB. PURWOREJO'
+                      : 'PERDA NO. 10 TAHUN 2021'}
                   </span>
-                  <span className="text-[10px] text-slate-500 font-bold">
-                    RTRW KABUPATEN PURWOREJO
+                  <span className="text-[10px] text-slate-500 font-bold uppercase">
+                    {selectedItr.sourceLayer || 'RTRW KABUPATEN PURWOREJO'}
                   </span>
                 </div>
                 <h2 className="text-base sm:text-lg font-black text-slate-900 leading-tight">
@@ -2400,7 +2539,7 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
                     </div>
                   </div>
 
-                  {/* Card 2: POLA RUANG (Di Bawah Administrasi) */}
+                  {/* Card 2: POLA RUANG (3 Sub-Layer) */}
                   <div className="bg-slate-50 rounded-2xl border border-slate-200 p-3.5 space-y-3">
                     <div className="flex items-center justify-between">
                       <label className="flex items-center gap-2 cursor-pointer font-bold text-slate-900 text-sm">
@@ -2408,7 +2547,13 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
                           type="checkbox"
                           checked={showPolaRuang}
                           onChange={(e) => {
-                            setShowPolaRuang(e.target.checked);
+                            const checked = e.target.checked;
+                            setShowPolaRuang(checked);
+                            if (checked && !showPolaRtrw && !showPolaRdtrPwjKta && !showPolaRdtrYia) {
+                              setShowPolaRtrw(true);
+                              if (isRdtrPwjKtaLoaded) setShowPolaRdtrPwjKta(true);
+                              if (isRdtrYiaLoaded) setShowPolaRdtrYia(true);
+                            }
                             soundEffects.playClick();
                           }}
                           className="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer"
@@ -2427,51 +2572,156 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
                           title="Transparansi Layer Pola Ruang"
                         />
                         <span className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded ${
-                          isPolaRuangLoaded
+                          isPolaRuangLoaded || isRdtrPwjKtaLoaded || isRdtrYiaLoaded
                             ? showPolaRuang
                               ? 'bg-emerald-100 text-emerald-700'
                               : 'bg-slate-200 text-slate-700'
                             : 'bg-amber-100 text-amber-700'
                         }`}>
-                          {isPolaRuangLoaded ? (showPolaRuang ? 'Aktif' : 'Siap') : 'Memuat GeoJSON'}
+                          {isPolaRuangLoaded || isRdtrPwjKtaLoaded || isRdtrYiaLoaded
+                            ? showPolaRuang
+                              ? '3 Sub-Layer'
+                              : 'Siap'
+                            : 'Memuat GeoJSON'}
                         </span>
                       </div>
                     </div>
 
-                    {/* Sub-layers Pola Ruang */}
-                    <div className="pl-6 space-y-2 pt-1 border-t border-slate-200/80 text-[11px] text-slate-700">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <span className="w-2.5 h-2.5 rounded-xs bg-[#047857]"></span>
-                          <span>Kawasan Lindung (Resapan, Suaka Pesisir & Sempadan)</span>
+                    {/* 3 Sub-Layer Pola Ruang */}
+                    <div className="pl-3 space-y-2 pt-2 border-t border-slate-200/80 text-[11px] text-slate-700">
+                      {/* Sub-layer 1: RTRW Kab. Purworejo */}
+                      <div className="rounded-xl bg-white border border-slate-200/90 p-2 space-y-1.5">
+                        <div className="flex items-start justify-between gap-2">
+                          <label className="flex items-start gap-2 cursor-pointer flex-1 min-w-0">
+                            <input
+                              type="checkbox"
+                              checked={showPolaRuang && showPolaRtrw}
+                              onChange={(e) => {
+                                const checked = e.target.checked;
+                                setShowPolaRtrw(checked);
+                                if (checked && !showPolaRuang) setShowPolaRuang(true);
+                                soundEffects.playClick();
+                              }}
+                              className="w-3.5 h-3.5 mt-0.5 rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer shrink-0"
+                            />
+                            <span className="font-semibold text-slate-800 leading-snug">
+                              1. Rencana Tata Ruang Wilayah Kab. Purworejo
+                            </span>
+                          </label>
+                          <span className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded shrink-0 ${
+                            isPolaRuangLoaded
+                              ? showPolaRuang && showPolaRtrw
+                                ? 'bg-emerald-100 text-emerald-700'
+                                : 'bg-slate-100 text-slate-500'
+                              : 'bg-amber-100 text-amber-700'
+                          }`}>
+                            {isPolaRuangLoaded ? `${polaRuangTotalFeatures} zona` : 'Memuat'}
+                          </span>
                         </div>
-                        <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <span className="w-2.5 h-2.5 rounded-xs bg-[#10b981]"></span>
-                          <span>Kawasan Budi Daya (Pertanian KP2B & Permukiman)</span>
+                        <div className="pl-5 flex items-center justify-between gap-2">
+                          <span className="text-[9.5px] text-slate-500 font-mono truncate">{polaRuangFileName}</span>
+                          <label className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[9.5px] font-bold cursor-pointer transition-colors shrink-0">
+                            <UploadCloud className="w-2.5 h-2.5" />
+                            <span>{isPolaRuangLoaded ? 'Ganti JSON' : 'Pilih JSON'}</span>
+                            <input
+                              type="file"
+                              accept=".json,.geojson"
+                              onChange={(e) => handleUploadPolaSubLayerFile('rtrw', e)}
+                              className="hidden"
+                            />
+                          </label>
                         </div>
-                        <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
                       </div>
 
-                      {/* File Upload Trigger for Pola Ruang */}
-                      <div className="pt-1.5 flex items-center justify-between">
-                        <span className="text-[10px] text-slate-500 font-mono truncate max-w-[190px]">
-                          {isPolaRuangLoaded
-                            ? `${polaRuangFileName}${polaRuangTotalFeatures ? ` (${polaRuangTotalFeatures} zona)` : ''}`
-                            : 'pola_ruang.json'}
-                        </span>
-                        <label className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold cursor-pointer transition-colors shadow-2xs">
-                          <UploadCloud className="w-3 h-3" />
-                          <span>{isPolaRuangLoaded ? 'Ganti JSON' : 'Pilih JSON'}</span>
-                          <input
-                            type="file"
-                            accept=".json,.geojson"
-                            onChange={handleUploadPolaRuangFile}
-                            className="hidden"
-                          />
-                        </label>
+                      {/* Sub-layer 2: RDTR Perkotaan Purworejo-Kutoarjo */}
+                      <div className="rounded-xl bg-white border border-slate-200/90 p-2 space-y-1.5">
+                        <div className="flex items-start justify-between gap-2">
+                          <label className="flex items-start gap-2 cursor-pointer flex-1 min-w-0">
+                            <input
+                              type="checkbox"
+                              checked={showPolaRuang && showPolaRdtrPwjKta}
+                              onChange={(e) => {
+                                const checked = e.target.checked;
+                                setShowPolaRdtrPwjKta(checked);
+                                if (checked && !showPolaRuang) setShowPolaRuang(true);
+                                soundEffects.playClick();
+                              }}
+                              className="w-3.5 h-3.5 mt-0.5 rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer shrink-0"
+                            />
+                            <span className="font-semibold text-slate-800 leading-snug">
+                              2. RDTR Perkotaan Purworejo-Kutoarjo
+                            </span>
+                          </label>
+                          <span className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded shrink-0 ${
+                            isRdtrPwjKtaLoaded
+                              ? showPolaRuang && showPolaRdtrPwjKta
+                                ? 'bg-teal-100 text-teal-800'
+                                : 'bg-slate-100 text-slate-500'
+                              : 'bg-amber-100 text-amber-700'
+                          }`}>
+                            {isRdtrPwjKtaLoaded ? `${rdtrPwjKtaTotalFeatures} zona` : 'Memuat'}
+                          </span>
+                        </div>
+                        <div className="pl-5 flex items-center justify-between gap-2">
+                          <span className="text-[9.5px] text-slate-500 font-mono truncate">{rdtrPwjKtaFileName}</span>
+                          <label className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-teal-600 hover:bg-teal-700 text-white text-[9.5px] font-bold cursor-pointer transition-colors shrink-0">
+                            <UploadCloud className="w-2.5 h-2.5" />
+                            <span>{isRdtrPwjKtaLoaded ? 'Ganti JSON' : 'Pilih JSON'}</span>
+                            <input
+                              type="file"
+                              accept=".json,.geojson"
+                              onChange={(e) => handleUploadPolaSubLayerFile('rdtr_pwj_kta', e)}
+                              className="hidden"
+                            />
+                          </label>
+                        </div>
+                      </div>
+
+                      {/* Sub-layer 3: RDTR Perbatasan Sekitar Bandara YIA */}
+                      <div className="rounded-xl bg-white border border-dashed border-slate-300 p-2 space-y-1.5">
+                        <div className="flex items-start justify-between gap-2">
+                          <label className={`flex items-start gap-2 flex-1 min-w-0 ${isRdtrYiaLoaded ? 'cursor-pointer' : 'cursor-not-allowed opacity-70'}`}>
+                            <input
+                              type="checkbox"
+                              disabled={!isRdtrYiaLoaded}
+                              checked={showPolaRuang && showPolaRdtrYia}
+                              onChange={(e) => {
+                                const checked = e.target.checked;
+                                setShowPolaRdtrYia(checked);
+                                if (checked && !showPolaRuang) setShowPolaRuang(true);
+                                soundEffects.playClick();
+                              }}
+                              className="w-3.5 h-3.5 mt-0.5 rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer shrink-0 disabled:cursor-not-allowed"
+                            />
+                            <span className="font-semibold text-slate-800 leading-snug">
+                              3. RDTR Perbatasan Sekitar Bandara YIA
+                            </span>
+                          </label>
+                          <span className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded shrink-0 ${
+                            isRdtrYiaLoaded
+                              ? showPolaRuang && showPolaRdtrYia
+                                ? 'bg-emerald-100 text-emerald-700'
+                                : 'bg-slate-100 text-slate-500'
+                              : 'bg-slate-200 text-slate-600'
+                          }`}>
+                            {isRdtrYiaLoaded ? `${rdtrYiaTotalFeatures} zona` : 'Data menyusul'}
+                          </span>
+                        </div>
+                        <div className="pl-5 flex items-center justify-between gap-2">
+                          <span className="text-[9.5px] text-slate-400 font-mono truncate">
+                            {isRdtrYiaLoaded ? rdtrYiaFileName : 'Menunggu file .json'}
+                          </span>
+                          <label className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-600 hover:bg-slate-700 text-white text-[9.5px] font-bold cursor-pointer transition-colors shrink-0">
+                            <UploadCloud className="w-2.5 h-2.5" />
+                            <span>{isRdtrYiaLoaded ? 'Ganti JSON' : 'Pilih JSON'}</span>
+                            <input
+                              type="file"
+                              accept=".json,.geojson"
+                              onChange={(e) => handleUploadPolaSubLayerFile('rdtr_yia', e)}
+                              className="hidden"
+                            />
+                          </label>
+                        </div>
                       </div>
                     </div>
                   </div>

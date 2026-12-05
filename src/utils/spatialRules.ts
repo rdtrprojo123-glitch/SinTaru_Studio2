@@ -469,6 +469,361 @@ export const aturanZonasi: Record<string, AturanZonasiItem> = {
     color: '#9b00ff',
     borderColor: 'transparent',
     category: 'Kawasan Budi Daya'
+  },
+  // --- ZONA RDTR PERKOTAAN PURWOREJO–KUTOARJO ---
+  BJ: {
+    kodeZona: 'BJ',
+    namaKawasan: 'Badan Jalan',
+    luasTotal: 'RDTR Perkotaan Purworejo–Kutoarjo',
+    rujukanLuas: 'RDTR Perkotaan Purworejo–Kutoarjo',
+    lokasi: 'Koridor jaringan jalan arteri, kolektor, lokal, dan lingkungan Perkotaan Purworejo–Kutoarjo.',
+    rujukanPemanfaatan: 'Ketentuan Zonasi RDTR Perkotaan',
+    ketentuanPemanfaatan: {
+      diperbolehkan: ['Prasarana lalu lintas dan angkutan jalan', 'Jaringan utilitas bawah tanah / saluran drainase terpadu'],
+      diperbolehkanBersyarat: ['Halte, RTH jalur hijau median jalan, dan jembatan penyeberangan'],
+      dilarang: ['Bangunan gedung permanen di atas ruang milik jalan (Rumija)']
+    },
+    intensitasBangunan: { kdbMax: 0, klbMax: 0, kdhMin: 10, gsbMin: 0 },
+    color: '#eb1e1e',
+    borderColor: 'transparent',
+    category: 'Kawasan Budi Daya'
+  },
+  PS: {
+    kodeZona: 'PS',
+    namaKawasan: 'Zona Perlindungan Setempat',
+    luasTotal: 'RDTR Perkotaan Purworejo–Kutoarjo',
+    rujukanLuas: 'RDTR Perkotaan Purworejo–Kutoarjo',
+    lokasi: 'Sempadan sungai, saluran irigasi, dan zona perlindungan setempat Perkotaan Purworejo–Kutoarjo.',
+    rujukanPemanfaatan: 'Ketentuan Zonasi Zona Lindung RDTR',
+    ketentuanPemanfaatan: {
+      diperbolehkan: ['RTH sempadan, jalur hijau pengendali banjir, dan jalan inspeksi'],
+      diperbolehkanBersyarat: ['Prasarana pengendali banjir dan jembatan penyeberangan'],
+      dilarang: ['Pendirian bangunan permanen komersial/hunian di garis sempadan']
+    },
+    intensitasBangunan: { kdbMax: 0, klbMax: 0, kdhMin: 90, gsbMin: 15 },
+    color: '#00d28c',
+    borderColor: 'transparent',
+    category: 'Kawasan Lindung'
+  },
+  'RTH-1': {
+    kodeZona: 'RTH-1',
+    namaKawasan: 'Rimba Kota',
+    luasTotal: 'RDTR Perkotaan Purworejo–Kutoarjo',
+    rujukanLuas: 'RDTR Perkotaan Purworejo–Kutoarjo',
+    lokasi: 'Kawasan penyangga ekologis dan hutan kota di Perkotaan Purworejo–Kutoarjo.',
+    rujukanPemanfaatan: 'Ketentuan Zonasi RTH Publik RDTR',
+    ketentuanPemanfaatan: {
+      diperbolehkan: ['Konservasi vegetasi peneduh, resapan air hujan, dan jalur pejalan kaki'],
+      diperbolehkanBersyarat: ['Sarana penunjang edukasi lingkungan non-masif'],
+      dilarang: ['Alih fungsi RTH menjadi bangunan komersial atau hunian tertutup']
+    },
+    intensitasBangunan: { kdbMax: 5, klbMax: 0.05, kdhMin: 95, gsbMin: 10 },
+    color: '#0f6e0f',
+    borderColor: 'transparent',
+    category: 'Kawasan Lindung'
+  },
+  'RTH-3': {
+    kodeZona: 'RTH-3',
+    namaKawasan: 'Taman Kecamatan',
+    luasTotal: 'RDTR Perkotaan Purworejo–Kutoarjo',
+    rujukanLuas: 'RDTR Perkotaan Purworejo–Kutoarjo',
+    lokasi: 'Taman aktif skala kecamatan dan ruang publik terbuka Perkotaan Purworejo–Kutoarjo.',
+    rujukanPemanfaatan: 'Ketentuan Zonasi RTH Publik RDTR',
+    ketentuanPemanfaatan: {
+      diperbolehkan: ['Taman kota/kecamatan, lapangan olahraga terbuka, dan jalur pedestrian'],
+      diperbolehkanBersyarat: ['Kios UMKM terbatas, gazebo, dan fasilitas sanitasi publik'],
+      dilarang: ['Bangunan komersial permanen yang mengurangi tutupan vegetasi < 80%']
+    },
+    intensitasBangunan: { kdbMax: 10, klbMax: 0.1, kdhMin: 85, gsbMin: 10 },
+    color: '#46aa32',
+    borderColor: 'transparent',
+    category: 'Kawasan Lindung'
+  },
+  'RTH-6': {
+    kodeZona: 'RTH-6',
+    namaKawasan: 'Pemakaman',
+    luasTotal: 'RDTR Perkotaan Purworejo–Kutoarjo',
+    rujukanLuas: 'RDTR Perkotaan Purworejo–Kutoarjo',
+    lokasi: 'Tersebar di wilayah Perkotaan Purworejo–Kutoarjo.',
+    rujukanPemanfaatan: 'Ketentuan Zonasi RTH Pemakaman RDTR',
+    ketentuanPemanfaatan: {
+      diperbolehkan: ['Area pemakaman umum, penghijauan peneduh, dan jalan setapak'],
+      diperbolehkanBersyarat: ['Rumah jaga, musala kecil, dan tempat parkir pengunjung'],
+      dilarang: ['Pembangunan hunian atau industri di dalam zona pemakaman']
+    },
+    intensitasBangunan: { kdbMax: 10, klbMax: 0.1, kdhMin: 80, gsbMin: 10 },
+    color: '#5ae678',
+    borderColor: 'transparent',
+    category: 'Kawasan Lindung'
+  },
+  'RTH-7': {
+    kodeZona: 'RTH-7',
+    namaKawasan: 'Jalur Hijau',
+    luasTotal: 'RDTR Perkotaan Purworejo–Kutoarjo',
+    rujukanLuas: 'RDTR Perkotaan Purworejo–Kutoarjo',
+    lokasi: 'Koridor penyangga jalan, rel kereta api, dan sempadan utilitas Perkotaan Purworejo–Kutoarjo.',
+    rujukanPemanfaatan: 'Ketentuan Zonasi RTH Jalur Hijau RDTR',
+    ketentuanPemanfaatan: {
+      diperbolehkan: ['Tanaman peneduh, penahan bising, dan jalur resapan air'],
+      dilarang: ['Pendirian bangunan komersial atau hunian permanen']
+    },
+    intensitasBangunan: { kdbMax: 0, klbMax: 0, kdhMin: 95, gsbMin: 10 },
+    color: '#64c832',
+    borderColor: 'transparent',
+    category: 'Kawasan Lindung'
+  },
+  'R-2': {
+    kodeZona: 'R-2',
+    namaKawasan: 'Perumahan Kepadatan Tinggi',
+    luasTotal: 'RDTR Perkotaan Purworejo–Kutoarjo',
+    rujukanLuas: 'RDTR Perkotaan Purworejo–Kutoarjo',
+    lokasi: 'Kawasan pusat permukiman padat Perkotaan Purworejo dan Kutoarjo.',
+    rujukanPemanfaatan: 'Ketentuan Zonasi Perumahan RDTR',
+    ketentuanPemanfaatan: {
+      diperbolehkan: ['Rumah tinggal tunggal/deret, rumah susun, dan fasilitas lingkungan'],
+      diperbolehkanBersyarat: ['Usaha perdagangan skala lingkungan, kos/penginapan, dan klinik'],
+      dilarang: ['Industri besar/polutif dan pergudangan berat B3']
+    },
+    intensitasBangunan: { kdbMax: 70, klbMax: 2.1, kdhMin: 20, gsbMin: 5 },
+    color: '#ffaa00',
+    borderColor: 'transparent',
+    category: 'Kawasan Budi Daya'
+  },
+  'R-3': {
+    kodeZona: 'R-3',
+    namaKawasan: 'Perumahan Kepadatan Sedang',
+    luasTotal: 'RDTR Perkotaan Purworejo–Kutoarjo',
+    rujukanLuas: 'RDTR Perkotaan Purworejo–Kutoarjo',
+    lokasi: 'Kawasan permukiman terencana kepadatan sedang Perkotaan Purworejo–Kutoarjo.',
+    rujukanPemanfaatan: 'Ketentuan Zonasi Perumahan RDTR',
+    ketentuanPemanfaatan: {
+      diperbolehkan: ['Rumah tunggal/kopel, klaster perumahan, dan RTH privat/publik'],
+      diperbolehkanBersyarat: ['Toko/jasa skala lokal, PAUD/TK, dan tempat ibadah'],
+      dilarang: ['Industri pengolahan limbah/kimia dan aktivitas berisiko tinggi']
+    },
+    intensitasBangunan: { kdbMax: 60, klbMax: 1.8, kdhMin: 30, gsbMin: 6 },
+    color: '#ffd000',
+    borderColor: 'transparent',
+    category: 'Kawasan Budi Daya'
+  },
+  'R-4': {
+    kodeZona: 'R-4',
+    namaKawasan: 'Perumahan Kepadatan Rendah',
+    luasTotal: 'RDTR Perkotaan Purworejo–Kutoarjo',
+    rujukanLuas: 'RDTR Perkotaan Purworejo–Kutoarjo',
+    lokasi: 'Kawasan pinggiran perkotaan berkepadatan rendah dengan pekarangan luas.',
+    rujukanPemanfaatan: 'Ketentuan Zonasi Perumahan RDTR',
+    ketentuanPemanfaatan: {
+      diperbolehkan: ['Rumah tinggal tunggal berpekarangan luas dan taman lingkungan'],
+      diperbolehkanBersyarat: ['Usaha mikro rumah tangga dan fasilitas pelayanan lingkungan'],
+      dilarang: ['Bangunan komersial masif dan kegiatan industri polutif']
+    },
+    intensitasBangunan: { kdbMax: 50, klbMax: 1.0, kdhMin: 40, gsbMin: 8 },
+    color: '#ffff73',
+    borderColor: 'transparent',
+    category: 'Kawasan Budi Daya'
+  },
+  'K-1': {
+    kodeZona: 'K-1',
+    namaKawasan: 'Perdagangan dan Jasa Skala Kota',
+    luasTotal: 'RDTR Perkotaan Purworejo–Kutoarjo',
+    rujukanLuas: 'RDTR Perkotaan Purworejo–Kutoarjo',
+    lokasi: 'Koridor utama perdagangan, pusat bisnis, dan pasar skala kota Purworejo–Kutoarjo.',
+    rujukanPemanfaatan: 'Ketentuan Zonasi Perdagangan & Jasa RDTR',
+    ketentuanPemanfaatan: {
+      diperbolehkan: ['Pusat perbelanjaan, ruko, perbankan, hotel, restoran, dan perkantoran jasa'],
+      diperbolehkanBersyarat: ['Apartemen/hunian vertikal di atas lantai komersial dengan parkir memadai'],
+      dilarang: ['Industri manufaktur berat dan penimbunan limbah B3']
+    },
+    intensitasBangunan: { kdbMax: 75, klbMax: 3.5, kdhMin: 20, gsbMin: 8 },
+    color: '#ff3232',
+    borderColor: 'transparent',
+    category: 'Kawasan Budi Daya'
+  },
+  'K-2': {
+    kodeZona: 'K-2',
+    namaKawasan: 'Perdagangan dan Jasa Skala WP',
+    luasTotal: 'RDTR Perkotaan Purworejo–Kutoarjo',
+    rujukanLuas: 'RDTR Perkotaan Purworejo–Kutoarjo',
+    lokasi: 'Koridor jalan kolektor dan pusat aktivitas Wilayah Perencanaan (WP).',
+    rujukanPemanfaatan: 'Ketentuan Zonasi Perdagangan & Jasa RDTR',
+    ketentuanPemanfaatan: {
+      diperbolehkan: ['Pertokoan modern/tradisional, jasa profesional, dan kuliner'],
+      diperbolehkanBersyarat: ['Hunian campuran (ruko) dan bengkel skala menengah'],
+      dilarang: ['Industri berat dan pergudangan kendaraan angkutan berat']
+    },
+    intensitasBangunan: { kdbMax: 70, klbMax: 2.8, kdhMin: 25, gsbMin: 8 },
+    color: '#ff6464',
+    borderColor: 'transparent',
+    category: 'Kawasan Budi Daya'
+  },
+  'K-3': {
+    kodeZona: 'K-3',
+    namaKawasan: 'Perdagangan dan Jasa Skala SWP',
+    luasTotal: 'RDTR Perkotaan Purworejo–Kutoarjo',
+    rujukanLuas: 'RDTR Perkotaan Purworejo–Kutoarjo',
+    lokasi: 'Pusat layanan perdagangan skala Sub Wilayah Perencanaan (SWP).',
+    rujukanPemanfaatan: 'Ketentuan Zonasi Perdagangan & Jasa RDTR',
+    ketentuanPemanfaatan: {
+      diperbolehkan: ['Minimarket, toko kelontong, jasa harian, dan pasar lingkungan'],
+      diperbolehkanBersyarat: ['Rumah toko (ruko) dan klinik pratama'],
+      dilarang: ['Pusat grosir berkapasitas truk besar di jalan lingkungan']
+    },
+    intensitasBangunan: { kdbMax: 65, klbMax: 2.0, kdhMin: 25, gsbMin: 6 },
+    color: '#ff9696',
+    borderColor: 'transparent',
+    category: 'Kawasan Budi Daya'
+  },
+  KT: {
+    kodeZona: 'KT',
+    namaKawasan: 'Zona Perkantoran',
+    luasTotal: 'RDTR Perkotaan Purworejo–Kutoarjo',
+    rujukanLuas: 'RDTR Perkotaan Purworejo–Kutoarjo',
+    lokasi: 'Kawasan perkantoran pemerintahan kabupaten, kecamatan, dan instansi layanan publik.',
+    rujukanPemanfaatan: 'Ketentuan Zonasi Perkantoran RDTR',
+    ketentuanPemanfaatan: {
+      diperbolehkan: ['Gedung perkantoran pemerintahan, swasta, dan pelayanan publik terpadu'],
+      diperbolehkanBersyarat: ['Kantin, aula pertemuan, koperasi, dan fasilitas parkir bertingkat'],
+      dilarang: ['Kegiatan industri dan pergudangan barang curah']
+    },
+    intensitasBangunan: { kdbMax: 60, klbMax: 2.4, kdhMin: 30, gsbMin: 10 },
+    color: '#9b9b9b',
+    borderColor: 'transparent',
+    category: 'Kawasan Budi Daya'
+  },
+  'C-1': {
+    kodeZona: 'C-1',
+    namaKawasan: 'Zona Campuran Intensitas Tinggi',
+    luasTotal: 'RDTR Perkotaan Purworejo–Kutoarjo',
+    rujukanLuas: 'RDTR Perkotaan Purworejo–Kutoarjo',
+    lokasi: 'Koridor campuran perdagangan, jasa, perkantoran, dan hunian berkepadatan tinggi.',
+    rujukanPemanfaatan: 'Ketentuan Zonasi Campuran RDTR',
+    ketentuanPemanfaatan: {
+      diperbolehkan: ['Bangunan fungsi campuran (mixed-use), hotel, perkantoran, dan komersial'],
+      diperbolehkanBersyarat: ['Hunian vertikal dan pusat konvensi dengan kajian Amdalalin'],
+      dilarang: ['Industri berat dan kegiatan berisiko pencemaran lingkungan']
+    },
+    intensitasBangunan: { kdbMax: 75, klbMax: 3.5, kdhMin: 20, gsbMin: 8 },
+    color: '#ff6e00',
+    borderColor: 'transparent',
+    category: 'Kawasan Budi Daya'
+  },
+  'C-2': {
+    kodeZona: 'C-2',
+    namaKawasan: 'Zona Campuran Intensitas Menengah/Sedang',
+    luasTotal: 'RDTR Perkotaan Purworejo–Kutoarjo',
+    rujukanLuas: 'RDTR Perkotaan Purworejo–Kutoarjo',
+    lokasi: 'Koridor jalan kolektor campuran hunian, perdagangan, dan jasa menengah.',
+    rujukanPemanfaatan: 'Ketentuan Zonasi Campuran RDTR',
+    ketentuanPemanfaatan: {
+      diperbolehkan: ['Ruko, perumahan terpadu komersial, perkantoran jasa, dan kuliner'],
+      diperbolehkanBersyarat: ['Fasilitas pendidikan, kesehatan, dan industri rumah tangga bersih'],
+      dilarang: ['Industri polutif dan pergudangan skala besar']
+    },
+    intensitasBangunan: { kdbMax: 65, klbMax: 2.4, kdhMin: 25, gsbMin: 8 },
+    color: '#ff9632',
+    borderColor: 'transparent',
+    category: 'Kawasan Budi Daya'
+  },
+  'SPU-1': {
+    kodeZona: 'SPU-1',
+    namaKawasan: 'Sarana Pelayanan Umum Skala Kota',
+    luasTotal: 'RDTR Perkotaan Purworejo–Kutoarjo',
+    rujukanLuas: 'RDTR Perkotaan Purworejo–Kutoarjo',
+    lokasi: 'Fasilitas pendidikan tinggi/menengah, RSUD, stadion, dan masjid agung skala kabupaten.',
+    rujukanPemanfaatan: 'Ketentuan Zonasi SPU RDTR',
+    ketentuanPemanfaatan: {
+      diperbolehkan: ['Rumah sakit rujukan, kampus/sekolah, gedung olahraga, dan fasilitas sosial kota'],
+      diperbolehkanBersyarat: ['Kantin, apotek, dan area komersial penunjang di dalam tapak SPU'],
+      dilarang: ['Kegiatan komersial bebas yang mengganggu layanan publik']
+    },
+    intensitasBangunan: { kdbMax: 60, klbMax: 2.4, kdhMin: 30, gsbMin: 10 },
+    color: '#aa00aa',
+    borderColor: 'transparent',
+    category: 'Kawasan Budi Daya'
+  },
+  'SPU-2': {
+    kodeZona: 'SPU-2',
+    namaKawasan: 'Sarana Pelayanan Umum Skala Kecamatan',
+    luasTotal: 'RDTR Perkotaan Purworejo–Kutoarjo',
+    rujukanLuas: 'RDTR Perkotaan Purworejo–Kutoarjo',
+    lokasi: 'Puskesmas, sekolah menengah, kantor pelayanan, dan balai pertemuan kecamatan.',
+    rujukanPemanfaatan: 'Ketentuan Zonasi SPU RDTR',
+    ketentuanPemanfaatan: {
+      diperbolehkan: ['Puskesmas, SMP/SMA, balai kecamatan, dan fasilitas ibadah'],
+      diperbolehkanBersyarat: ['Koperasi layanan dan lapangan olahraga terbuka'],
+      dilarang: ['Industri, pergudangan, dan komersial non-penunjang']
+    },
+    intensitasBangunan: { kdbMax: 60, klbMax: 1.8, kdhMin: 30, gsbMin: 8 },
+    color: '#c832c8',
+    borderColor: 'transparent',
+    category: 'Kawasan Budi Daya'
+  },
+  'SPU-3': {
+    kodeZona: 'SPU-3',
+    namaKawasan: 'Sarana Pelayanan Umum Skala Kelurahan',
+    luasTotal: 'RDTR Perkotaan Purworejo–Kutoarjo',
+    rujukanLuas: 'RDTR Perkotaan Purworejo–Kutoarjo',
+    lokasi: 'SD/PAUD, posyandu, balai kelurahan/desa, dan tempat ibadah lingkungan.',
+    rujukanPemanfaatan: 'Ketentuan Zonasi SPU RDTR',
+    ketentuanPemanfaatan: {
+      diperbolehkan: ['Sekolah dasar, puskesmas pembantu, kantor kelurahan, dan balai warga'],
+      diperbolehkanBersyarat: ['Taman bermain anak dan sarana olahraga lingkungan'],
+      dilarang: ['Aktivitas komersial berisik atau industri']
+    },
+    intensitasBangunan: { kdbMax: 55, klbMax: 1.5, kdhMin: 35, gsbMin: 6 },
+    color: '#e664e6',
+    borderColor: 'transparent',
+    category: 'Kawasan Budi Daya'
+  },
+  IPA: {
+    kodeZona: 'IPA',
+    namaKawasan: 'Instalasi Pengolahan Air Minum (IPAM)',
+    luasTotal: 'RDTR Perkotaan Purworejo–Kutoarjo',
+    rujukanLuas: 'RDTR Perkotaan Purworejo–Kutoarjo',
+    lokasi: 'Fasilitas instalasi pengolahan air minum PDAM di Perkotaan Purworejo–Kutoarjo.',
+    rujukanPemanfaatan: 'Ketentuan Zonasi Prasarana Infrastruktur Perkotaan',
+    ketentuanPemanfaatan: {
+      diperbolehkan: ['Instalasi pengolahan air bersih, bak penampung (reservoir), dan rumah pompa'],
+      dilarang: ['Pembuangan limbah dan aktivitas yang mencemari sumber air baku']
+    },
+    intensitasBangunan: { kdbMax: 50, klbMax: 1.0, kdhMin: 30, gsbMin: 10 },
+    color: '#0070ff',
+    borderColor: 'transparent',
+    category: 'Kawasan Budi Daya'
+  },
+  PP: {
+    kodeZona: 'PP',
+    namaKawasan: 'Zona Pengelolaan Persampahan',
+    luasTotal: 'RDTR Perkotaan Purworejo–Kutoarjo',
+    rujukanLuas: 'RDTR Perkotaan Purworejo–Kutoarjo',
+    lokasi: 'Fasilitas TPS3R / pengelolaan persampahan perkotaan.',
+    rujukanPemanfaatan: 'Ketentuan Zonasi Prasarana Persampahan RDTR',
+    ketentuanPemanfaatan: {
+      diperbolehkan: ['TPS3R, fasilitas daur ulang sampah, dan zona penyangga hijau'],
+      dilarang: ['Pendirian permukiman dan usaha pangan di dalam radius zona persampahan']
+    },
+    intensitasBangunan: { kdbMax: 40, klbMax: 0.8, kdhMin: 40, gsbMin: 15 },
+    color: '#8c5a2b',
+    borderColor: 'transparent',
+    category: 'Kawasan Budi Daya'
+  },
+  PG: {
+    kodeZona: 'PG',
+    namaKawasan: 'Zona Pergudangan',
+    luasTotal: 'RDTR Perkotaan Purworejo–Kutoarjo',
+    rujukanLuas: 'RDTR Perkotaan Purworejo–Kutoarjo',
+    lokasi: 'Koridor logistik dan pergudangan Perkotaan Purworejo–Kutoarjo.',
+    rujukanPemanfaatan: 'Ketentuan Zonasi Pergudangan RDTR',
+    ketentuanPemanfaatan: {
+      diperbolehkan: ['Gudang logistik, distribusi barang non-B3, dan bongkar muat terpadu'],
+      diperbolehkanBersyarat: ['Kantor pengelola logistik dan parkir kendaraan angkutan'],
+      dilarang: ['Penimbunan bahan peledak/B3 tanpa izin khusus dan permukiman padat']
+    },
+    intensitasBangunan: { kdbMax: 65, klbMax: 1.8, kdhMin: 25, gsbMin: 15 },
+    color: '#785050',
+    borderColor: 'transparent',
+    category: 'Kawasan Budi Daya'
   }
 };
 
@@ -495,6 +850,27 @@ export const getAturanZonasi = (rawCodeOrFeature: any): AturanZonasiItem => {
   const lookup = (candidate: string): AturanZonasiItem | null => {
     if (!candidate) return null;
     if (aturanZonasi[candidate]) return aturanZonasi[candidate];
+    if (candidate === 'BJ' || candidate.includes('BADAN JALAN')) return aturanZonasi['BJ'];
+    if (candidate === 'PS' || candidate.includes('PERLINDUNGAN SETEMPAT')) return aturanZonasi['PS'];
+    if (candidate === 'RTH-1' || candidate.includes('RIMBA KOTA')) return aturanZonasi['RTH-1'];
+    if (candidate === 'RTH-3' || candidate.includes('TAMAN KECAMATAN')) return aturanZonasi['RTH-3'];
+    if (candidate === 'RTH-6' || candidate.includes('PEMAKAMAN')) return aturanZonasi['RTH-6'];
+    if (candidate === 'RTH-7' || candidate.includes('JALUR HIJAU')) return aturanZonasi['RTH-7'];
+    if (candidate === 'R-2' || candidate.includes('PERUMAHAN KEPADATAN TINGGI')) return aturanZonasi['R-2'];
+    if (candidate === 'R-3' || candidate.includes('PERUMAHAN KEPADATAN SEDANG')) return aturanZonasi['R-3'];
+    if (candidate === 'R-4' || candidate.includes('PERUMAHAN KEPADATAN RENDAH')) return aturanZonasi['R-4'];
+    if (candidate === 'K-1' || candidate.includes('PERDAGANGAN DAN JASA SKALA KOTA')) return aturanZonasi['K-1'];
+    if (candidate === 'K-2' || candidate.includes('PERDAGANGAN DAN JASA SKALA WP')) return aturanZonasi['K-2'];
+    if (candidate === 'K-3' || candidate.includes('PERDAGANGAN DAN JASA SKALA SWP')) return aturanZonasi['K-3'];
+    if (candidate === 'KT' || candidate.includes('PERKANTORAN')) return aturanZonasi['KT'];
+    if (candidate === 'C-1' || candidate.includes('CAMPURAN INTENSITAS TINGGI')) return aturanZonasi['C-1'];
+    if (candidate === 'C-2' || candidate.includes('CAMPURAN INTENSITAS MENENGAH')) return aturanZonasi['C-2'];
+    if (candidate === 'SPU-1' || candidate.includes('SPU SKALA KOTA')) return aturanZonasi['SPU-1'];
+    if (candidate === 'SPU-2' || candidate.includes('SPU SKALA KECAMATAN')) return aturanZonasi['SPU-2'];
+    if (candidate === 'SPU-3' || candidate.includes('SPU SKALA KELURAHAN')) return aturanZonasi['SPU-3'];
+    if (candidate === 'IPA' || candidate.includes('IPAM') || candidate.includes('PENGOLAHAN AIR MINUM')) return aturanZonasi['IPA'];
+    if (candidate === 'PP' || candidate.includes('PERSAMPAHAN')) return aturanZonasi['PP'];
+    if (candidate === 'PG' || candidate.includes('PERGUDANGAN')) return aturanZonasi['PG'];
     if (candidate === 'BA' || candidate.includes('BADAN AIR')) return aturanZonasi['BA'];
     if (candidate === 'EM' || candidate.includes('MANGROVE')) return aturanZonasi['EM'];
     if (candidate === 'SPS' || candidate.includes('SUAKA PESISIR')) return aturanZonasi['SPS'];
@@ -821,6 +1197,238 @@ export const classifyPolaRuangFeature = (feature: any): PolaRuangClassifiedResul
       borderColor: 'transparent',
       colorLabel: 'Ungu Terang (QGIS R:155 G:0 B:255)',
       description: 'Kawasan pertahanan dan keamanan TNI/Polri Kabupaten Purworejo (±71 Ha).'
+    };
+  }
+
+  if (kz === 'bj' || n.includes('badan jalan')) {
+    return {
+      code: 'BJ',
+      name: 'Badan Jalan',
+      category: 'budidaya',
+      color: '#eb1e1e',
+      borderColor: 'transparent',
+      colorLabel: 'Merah Terang (RDTR)',
+      description: 'Ruang milik jalan pada RDTR Perkotaan Purworejo–Kutoarjo.'
+    };
+  }
+  if (kz === 'ps' || n.includes('perlindungan setempat')) {
+    return {
+      code: 'PS',
+      name: 'Perlindungan Setempat',
+      category: 'lindung',
+      color: '#00d28c',
+      borderColor: 'transparent',
+      colorLabel: 'Hijau Tosca Cerah (RDTR)',
+      description: 'Zona perlindungan setempat dan sempadan di RDTR Perkotaan.'
+    };
+  }
+  if (kz === 'rth-1' || n.includes('rimba kota')) {
+    return {
+      code: 'RTH-1',
+      name: 'Rimba Kota',
+      category: 'lindung',
+      color: '#0f6e0f',
+      borderColor: 'transparent',
+      colorLabel: 'Hijau Hutan Kota (RDTR)',
+      description: 'Zona Rimba Kota RDTR Perkotaan Purworejo–Kutoarjo.'
+    };
+  }
+  if (kz === 'rth-3' || n.includes('taman kecamatan')) {
+    return {
+      code: 'RTH-3',
+      name: 'Taman Kecamatan',
+      category: 'lindung',
+      color: '#46aa32',
+      borderColor: 'transparent',
+      colorLabel: 'Hijau Taman (RDTR)',
+      description: 'Zona Taman Kecamatan RDTR Perkotaan Purworejo–Kutoarjo.'
+    };
+  }
+  if (kz === 'rth-6' || n.includes('pemakaman')) {
+    return {
+      code: 'RTH-6',
+      name: 'Pemakaman',
+      category: 'lindung',
+      color: '#5ae678',
+      borderColor: 'transparent',
+      colorLabel: 'Hijau Cerah (RDTR)',
+      description: 'Zona RTH Pemakaman RDTR Perkotaan Purworejo–Kutoarjo.'
+    };
+  }
+  if (kz === 'rth-7' || n.includes('jalur hijau')) {
+    return {
+      code: 'RTH-7',
+      name: 'Jalur Hijau',
+      category: 'lindung',
+      color: '#64c832',
+      borderColor: 'transparent',
+      colorLabel: 'Hijau Jalur (RDTR)',
+      description: 'Zona RTH Jalur Hijau RDTR Perkotaan Purworejo–Kutoarjo.'
+    };
+  }
+  if (kz === 'r-2' || n.includes('perumahan kepadatan tinggi')) {
+    return {
+      code: 'R-2',
+      name: 'Perumahan Kepadatan Tinggi',
+      category: 'budidaya',
+      color: '#ffaa00',
+      borderColor: 'transparent',
+      colorLabel: 'Oranye Kuning (RDTR)',
+      description: 'Zona Perumahan Kepadatan Tinggi RDTR Perkotaan.'
+    };
+  }
+  if (kz === 'r-3' || n.includes('perumahan kepadatan sedang')) {
+    return {
+      code: 'R-3',
+      name: 'Perumahan Kepadatan Sedang',
+      category: 'budidaya',
+      color: '#ffd000',
+      borderColor: 'transparent',
+      colorLabel: 'Kuning Emas (RDTR)',
+      description: 'Zona Perumahan Kepadatan Sedang RDTR Perkotaan.'
+    };
+  }
+  if (kz === 'r-4' || n.includes('perumahan kepadatan rendah')) {
+    return {
+      code: 'R-4',
+      name: 'Perumahan Kepadatan Rendah',
+      category: 'budidaya',
+      color: '#ffff73',
+      borderColor: 'transparent',
+      colorLabel: 'Kuning Pucat (RDTR)',
+      description: 'Zona Perumahan Kepadatan Rendah RDTR Perkotaan.'
+    };
+  }
+  if (kz === 'k-1' || n.includes('perdagangan dan jasa skala kota')) {
+    return {
+      code: 'K-1',
+      name: 'Perdagangan dan Jasa Skala Kota',
+      category: 'budidaya',
+      color: '#ff3232',
+      borderColor: 'transparent',
+      colorLabel: 'Merah Komersial (RDTR)',
+      description: 'Zona Perdagangan dan Jasa Skala Kota RDTR Perkotaan.'
+    };
+  }
+  if (kz === 'k-2' || n.includes('perdagangan dan jasa skala wp')) {
+    return {
+      code: 'K-2',
+      name: 'Perdagangan dan Jasa Skala WP',
+      category: 'budidaya',
+      color: '#ff6464',
+      borderColor: 'transparent',
+      colorLabel: 'Merah Muda Komersial (RDTR)',
+      description: 'Zona Perdagangan dan Jasa Skala WP RDTR Perkotaan.'
+    };
+  }
+  if (kz === 'k-3' || n.includes('perdagangan dan jasa skala swp')) {
+    return {
+      code: 'K-3',
+      name: 'Perdagangan dan Jasa Skala SWP',
+      category: 'budidaya',
+      color: '#ff9696',
+      borderColor: 'transparent',
+      colorLabel: 'Merah Pastel Komersial (RDTR)',
+      description: 'Zona Perdagangan dan Jasa Skala SWP RDTR Perkotaan.'
+    };
+  }
+  if (kz === 'kt' || n.includes('perkantoran')) {
+    return {
+      code: 'KT',
+      name: 'Perkantoran',
+      category: 'budidaya',
+      color: '#9b9b9b',
+      borderColor: 'transparent',
+      colorLabel: 'Abu-abu Perkantoran (RDTR)',
+      description: 'Zona Perkantoran RDTR Perkotaan Purworejo–Kutoarjo.'
+    };
+  }
+  if (kz === 'c-1' || n.includes('campuran intensitas tinggi')) {
+    return {
+      code: 'C-1',
+      name: 'Campuran Intensitas Tinggi',
+      category: 'budidaya',
+      color: '#ff6e00',
+      borderColor: 'transparent',
+      colorLabel: 'Oranye Tua Campuran (RDTR)',
+      description: 'Zona Campuran Intensitas Tinggi RDTR Perkotaan.'
+    };
+  }
+  if (kz === 'c-2' || n.includes('campuran intensitas menengah')) {
+    return {
+      code: 'C-2',
+      name: 'Campuran Intensitas Menengah/Sedang',
+      category: 'budidaya',
+      color: '#ff9632',
+      borderColor: 'transparent',
+      colorLabel: 'Oranye Sedang Campuran (RDTR)',
+      description: 'Zona Campuran Intensitas Menengah/Sedang RDTR Perkotaan.'
+    };
+  }
+  if (kz === 'spu-1' || n.includes('spu skala kota')) {
+    return {
+      code: 'SPU-1',
+      name: 'SPU Skala Kota',
+      category: 'budidaya',
+      color: '#aa00aa',
+      borderColor: 'transparent',
+      colorLabel: 'Magenta Tua SPU (RDTR)',
+      description: 'Sarana Pelayanan Umum Skala Kota RDTR Perkotaan.'
+    };
+  }
+  if (kz === 'spu-2' || n.includes('spu skala kecamatan')) {
+    return {
+      code: 'SPU-2',
+      name: 'SPU Skala Kecamatan',
+      category: 'budidaya',
+      color: '#c832c8',
+      borderColor: 'transparent',
+      colorLabel: 'Ungu Magenta SPU (RDTR)',
+      description: 'Sarana Pelayanan Umum Skala Kecamatan RDTR Perkotaan.'
+    };
+  }
+  if (kz === 'spu-3' || n.includes('spu skala kelurahan')) {
+    return {
+      code: 'SPU-3',
+      name: 'SPU Skala Kelurahan',
+      category: 'budidaya',
+      color: '#e664e6',
+      borderColor: 'transparent',
+      colorLabel: 'Ungu Muda SPU (RDTR)',
+      description: 'Sarana Pelayanan Umum Skala Kelurahan RDTR Perkotaan.'
+    };
+  }
+  if (kz === 'ipa' || n.includes('ipam') || n.includes('pengolahan air minum')) {
+    return {
+      code: 'IPA',
+      name: 'Instalasi Pengolahan Air Minum (IPAM)',
+      category: 'budidaya',
+      color: '#0070ff',
+      borderColor: 'transparent',
+      colorLabel: 'Biru Infrastruktur (RDTR)',
+      description: 'Zona Instalasi Pengolahan Air Minum (IPAM) RDTR Perkotaan.'
+    };
+  }
+  if (kz === 'pp' || n.includes('persampahan')) {
+    return {
+      code: 'PP',
+      name: 'Pengelolaan Persampahan',
+      category: 'budidaya',
+      color: '#8c5a2b',
+      borderColor: 'transparent',
+      colorLabel: 'Cokelat Infrastruktur (RDTR)',
+      description: 'Zona Pengelolaan Persampahan RDTR Perkotaan.'
+    };
+  }
+  if (kz === 'pg' || n.includes('pergudangan')) {
+    return {
+      code: 'PG',
+      name: 'Pergudangan',
+      category: 'budidaya',
+      color: '#785050',
+      borderColor: 'transparent',
+      colorLabel: 'Cokelat Keabuan (RDTR)',
+      description: 'Zona Pergudangan RDTR Perkotaan Purworejo–Kutoarjo.'
     };
   }
 
