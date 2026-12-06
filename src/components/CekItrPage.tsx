@@ -69,6 +69,20 @@ interface CekItrPageProps {
 export type DrawerTab = 'basemap' | 'legenda' | 'layer' | 'tematik';
 export type MapTheme = 'administrasi' | 'pola_ruang' | 'struktur_ruang';
 
+// Konfigurasi sumber <iframe> Ketentuan ITBX per sub-layer RDTR
+const RDTR_ITBX_IFRAME_CONFIG = {
+  pwjKta: {
+    title: 'Ketentuan ITBX — RDTR Perkotaan Purworejo-Kutoarjo',
+    subtitle: 'Matriks Kegiatan dan Ketentuan Pemanfaatan Ruang (ITBX)',
+    src: '/ITBX_Purworejo_Kutoarjo.html?embed=1',
+  },
+  borderYia: {
+    title: 'Ketentuan ITBX — RDTR Perbatasan Sekitar YIA',
+    subtitle: 'Matriks Kegiatan dan Ketentuan Pemanfaatan Ruang (ITBX)',
+    src: '/ITBX_Perbatasan_YIA.html?embed=1',
+  },
+} as const;
+
 
 interface ClickedItrResult {
   lat: number;
@@ -436,9 +450,24 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
   const [coordQuery, setCoordQuery] = useState<string>('');
   const [coordSearchError, setCoordSearchError] = useState<string | null>(null);
   const [isPrintModalOpen, setIsPrintModalOpen] = useState<boolean>(false);
+  const [isItbxModalOpen, setIsItbxModalOpen] = useState<boolean>(false);
   const [isUploadModalOpen, setIsUploadModalOpen] = useState<boolean>(false);
   const [uploadedFileName, setUploadedFileName] = useState<string | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
+
+  const getRdtrItbxConfig = (sourceLayer?: string) => {
+    const lower = (sourceLayer || '').toLowerCase();
+    if (!lower.includes('rdtr')) return null;
+    if (lower.includes('yia') || lower.includes('perbatasan') || lower.includes('border')) {
+      return RDTR_ITBX_IFRAME_CONFIG.borderYia;
+    }
+    return RDTR_ITBX_IFRAME_CONFIG.pwjKta;
+  };
+
+  const handleOpenItbxModal = () => {
+    soundEffects.playClick();
+    setIsItbxModalOpen(true);
+  };
 
   const getDesaFeatureStyle = (): L.PathOptions => {
     return {
@@ -1048,10 +1077,12 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
               aturan.kodeZona === 'CB';
             const statusVal: 'SESUAI' | 'BERSYARAT' | 'TIDAK_DIIZINKAN' =
               isKonservasi || isLindung ? 'BERSYARAT' : 'SESUAI';
-            const statusLabelVal = isLindung
-              ? `Pemanfaatan Bersyarat Ketat (${isRdtr ? sourceLayerLabel : 'Kawasan Lindung Perda 10/2021'})`
-              : isRdtr
-              ? `Sesuai Arahan ${sourceLayerLabel}`
+            const statusLabelVal = isRdtr
+              ? isLindung
+                ? `Pemanfaatan Bersyarat Ketat (Berdasarkan ${sourceLayerLabel})`
+                : `Berdasarkan ${sourceLayerLabel}`
+              : isLindung
+              ? 'Pemanfaatan Bersyarat Ketat (Kawasan Lindung Perda 10/2021)'
               : 'Sesuai Arahan RTRW Kab. Purworejo';
 
             const matchedDesa = findFeatureAtCoordinate(
@@ -1736,10 +1767,12 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
         aturan.kodeZona === 'CB';
       const statusVal: 'SESUAI' | 'BERSYARAT' | 'TIDAK_DIIZINKAN' =
         isKonservasi || isLindung ? 'BERSYARAT' : 'SESUAI';
-      const statusLabelVal = isLindung
-        ? `Pemanfaatan Bersyarat Ketat (${isRdtr ? matchedPolaSource : 'Kawasan Lindung Perda 10/2021'})`
-        : isRdtr
-        ? `Sesuai Arahan ${matchedPolaSource}`
+      const statusLabelVal = isRdtr
+        ? isLindung
+          ? `Pemanfaatan Bersyarat Ketat (Berdasarkan ${matchedPolaSource})`
+          : `Berdasarkan ${matchedPolaSource}`
+        : isLindung
+        ? 'Pemanfaatan Bersyarat Ketat (Kawasan Lindung Perda 10/2021)'
         : 'Sesuai Arahan RTRW Kab. Purworejo';
 
       pinColor = aturan.color || '#2563eb';
@@ -2197,225 +2230,271 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
             </div>
 
             {/* 2. SCROLLABLE BODY (FORMAT TEKS TEBAL & BULLET POINTS) */}
-            <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 text-xs text-slate-800 leading-relaxed no-scrollbar">
-              
-              {/* KODE ZONA & NAMA KAWASAN */}
-              <div className="p-3.5 rounded-2xl border bg-slate-50/80 border-slate-200 flex items-start gap-3 shadow-2xs">
-                <div
-                  className="w-13 h-13 rounded-xl flex items-center justify-center font-black text-white text-base shadow-sm shrink-0 border border-black/20"
-                  style={{ backgroundColor: selectedItr.aturan?.color || '#2563eb' }}
-                >
-                  {selectedItr.aturan?.kodeZona || selectedItr.zoneCode}
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between gap-1 mb-0.5">
-                    <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
-                      Kode Zona: <strong>&quot;{selectedItr.aturan?.kodeZona || selectedItr.zoneCode}&quot;</strong>
-                    </span>
-                    <span className="text-[10px] font-bold text-slate-500">
-                      {selectedItr.aturan?.category || selectedItr.category}
-                    </span>
-                  </div>
-                  <h3 className="font-black text-sm sm:text-base text-slate-950 leading-snug">
-                    {selectedItr.aturan?.namaKawasan || selectedItr.zoneName}
-                  </h3>
-                  <div className="mt-1.5 flex items-center gap-1.5 flex-wrap">
-                    <span
-                      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-black ${
-                        selectedItr.status === 'SESUAI'
-                          ? 'bg-emerald-100 text-emerald-900 border border-emerald-300'
-                          : selectedItr.status === 'BERSYARAT'
-                          ? 'bg-amber-100 text-amber-900 border border-amber-300'
-                          : 'bg-rose-100 text-rose-900 border border-rose-300'
-                      }`}
+            {(() => {
+              const isRdtrSubLayer = Boolean(selectedItr.sourceLayer?.toLowerCase().includes('rdtr'));
+              return (
+                <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 text-xs text-slate-800 leading-relaxed no-scrollbar">
+
+                  {/* KOLOM ZONASI (KODE ZONA, NAMA KAWASAN & TITIK KOORDINAT UNTUK RDTR) */}
+                  <div className="p-3.5 rounded-2xl border bg-slate-50/80 border-slate-200 flex items-start gap-3 shadow-2xs">
+                    <div
+                      className="w-13 h-13 rounded-xl flex items-center justify-center font-black text-white text-base shadow-sm shrink-0 border border-black/20"
+                      style={{ backgroundColor: selectedItr.aturan?.color || '#2563eb' }}
                     >
-                      {selectedItr.status === 'SESUAI' ? '✓ ' : selectedItr.status === 'BERSYARAT' ? '⚠️ ' : '⛔ '}
-                      {selectedItr.statusLabel}
-                    </span>
+                      {selectedItr.aturan?.kodeZona || selectedItr.zoneCode}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-1 mb-0.5">
+                        <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                          Kode Zona: <strong>&quot;{selectedItr.aturan?.kodeZona || selectedItr.zoneCode}&quot;</strong>
+                        </span>
+                        <span className="text-[10px] font-bold text-slate-500">
+                          {selectedItr.aturan?.category || selectedItr.category}
+                        </span>
+                      </div>
+                      <h3 className="font-black text-sm sm:text-base text-slate-950 leading-snug">
+                        {selectedItr.aturan?.namaKawasan || selectedItr.zoneName}
+                      </h3>
+                      <div className="mt-1.5 flex items-center gap-1.5 flex-wrap">
+                        <span
+                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-black ${
+                            selectedItr.status === 'SESUAI'
+                              ? 'bg-emerald-100 text-emerald-900 border border-emerald-300'
+                              : selectedItr.status === 'BERSYARAT'
+                              ? 'bg-amber-100 text-amber-900 border border-amber-300'
+                              : 'bg-rose-100 text-rose-900 border border-rose-300'
+                          }`}
+                        >
+                          {selectedItr.status === 'SESUAI' ? '✓ ' : selectedItr.status === 'BERSYARAT' ? '⚠️ ' : '⛔ '}
+                          {selectedItr.statusLabel}
+                        </span>
+                      </div>
+
+                      {isRdtrSubLayer && (
+                        <div className="mt-2.5 pt-2 border-t border-slate-200/80 text-[11px] font-mono text-slate-700 space-y-0.5">
+                          <div>
+                            <strong className="font-sans text-slate-800">Titik Koordinat:</strong>{' '}
+                            {Math.abs(selectedItr.lat)}&deg; {selectedItr.lat < 0 ? 'S' : 'N'}, {selectedItr.lng}&deg; E
+                          </div>
+                          {(selectedItr.desaName || selectedItr.kecamatanName) && (
+                            <div className="font-sans text-[11px] text-slate-600">
+                              <strong>Wilayah:</strong>{' '}
+                              {selectedItr.desaName ? `Desa ${selectedItr.desaName}, Kec. ` : ''}
+                              {selectedItr.kecamatanName}
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
                   </div>
-                </div>
-              </div>
 
-              {/* DATA LUAS TOTAL & RUJUKAN PERDA */}
-              <div className="border border-slate-200 rounded-2xl p-4 bg-white shadow-2xs space-y-2.5">
-                <div className="flex items-center justify-between text-slate-900 pb-1.5 border-b border-slate-100">
-                  <span className="font-bold text-[11px] uppercase tracking-wide text-slate-500">
-                    Luas Wilayah & Legalitas
-                  </span>
-                  {selectedItr.aturan?.rujukanLuas && (
-                    <span className="text-[10px] font-mono text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-200 font-bold">
-                      Rujukan: {selectedItr.aturan.rujukanLuas}
-                    </span>
-                  )}
-                </div>
+                  {/* DATA LUAS TOTAL & RUJUKAN PERDA (KHUSUS RTRW, DIHAPUS DI SUB-LAYER RDTR) */}
+                  {!isRdtrSubLayer && (
+                    <div className="border border-slate-200 rounded-2xl p-4 bg-white shadow-2xs space-y-2.5">
+                      <div className="flex items-center justify-between text-slate-900 pb-1.5 border-b border-slate-100">
+                        <span className="font-bold text-[11px] uppercase tracking-wide text-slate-500">
+                          Luas Wilayah &amp; Legalitas
+                        </span>
+                        {selectedItr.aturan?.rujukanLuas && (
+                          <span className="text-[10px] font-mono text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-200 font-bold">
+                            Rujukan: {selectedItr.aturan.rujukanLuas}
+                          </span>
+                        )}
+                      </div>
 
-                <div className="text-[12px] text-slate-900">
-                  <strong>Luas Total:</strong>{' '}
-                  <span className="font-black text-slate-950 text-sm">
-                    {selectedItr.aturan?.luasTotal || 'Mengikuti Ketentuan RTRW'}
-                  </span>
-                  {selectedItr.aturan?.rujukanLuas && (
-                    <span className="text-[11px] text-slate-500 ml-1.5">
-                      (Rujukan: <strong>{selectedItr.aturan.rujukanLuas}</strong>)
-                    </span>
-                  )}
-                </div>
+                      <div className="text-[12px] text-slate-900">
+                        <strong>Luas Total:</strong>{' '}
+                        <span className="font-black text-slate-950 text-sm">
+                          {selectedItr.aturan?.luasTotal || 'Mengikuti Ketentuan RTRW'}
+                        </span>
+                        {selectedItr.aturan?.rujukanLuas && (
+                          <span className="text-[11px] text-slate-500 ml-1.5">
+                            (Rujukan: <strong>{selectedItr.aturan.rujukanLuas}</strong>)
+                          </span>
+                        )}
+                      </div>
 
-                <div className="text-[11.5px] text-slate-800 pt-1 border-t border-slate-100 space-y-1">
-                  <div>
-                    <strong>Wilayah:</strong>{' '}
-                    <span className="font-semibold text-slate-900">
-                      {selectedItr.desaName ? `Desa ${selectedItr.desaName}, Kec. ` : ''}
-                      {selectedItr.kecamatanName}
-                    </span>
-                  </div>
-                  {selectedItr.polygonProps?.NAMOBJ && (
-                    <div>
-                      <strong>Zona Spasial:</strong>{' '}
-                      <span className="text-slate-700">
-                        {selectedItr.polygonProps.kode_zona ? `[${selectedItr.polygonProps.kode_zona}] ` : ''}
-                        {selectedItr.polygonProps.NAMOBJ}
-                      </span>
+                      <div className="text-[11.5px] text-slate-800 pt-1 border-t border-slate-100 space-y-1">
+                        <div>
+                          <strong>Wilayah:</strong>{' '}
+                          <span className="font-semibold text-slate-900">
+                            {selectedItr.desaName ? `Desa ${selectedItr.desaName}, Kec. ` : ''}
+                            {selectedItr.kecamatanName}
+                          </span>
+                        </div>
+                        {selectedItr.polygonProps?.NAMOBJ && (
+                          <div>
+                            <strong>Zona Spasial:</strong>{' '}
+                            <span className="text-slate-700">
+                              {selectedItr.polygonProps.kode_zona ? `[${selectedItr.polygonProps.kode_zona}] ` : ''}
+                              {selectedItr.polygonProps.NAMOBJ}
+                            </span>
+                          </div>
+                        )}
+                        <div>
+                          <strong>Sebaran Kawasan:</strong>{' '}
+                          <span className="text-slate-700 leading-relaxed">
+                            {selectedItr.aturan?.lokasi || selectedItr.kecamatanName}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Detail Poligon Spasial yang Diklik */}
+                      <div className="bg-slate-50 rounded-xl p-2.5 text-[10.5px] font-mono text-slate-600 border border-slate-200/80 flex items-center justify-between gap-2 flex-wrap">
+                        <div>
+                          <strong>Titik Koordinat:</strong> {Math.abs(selectedItr.lat)}&deg; {selectedItr.lat < 0 ? 'S' : 'N'}, {selectedItr.lng}&deg; E
+                        </div>
+                        {selectedItr.polygonProps?.LUASHA ? (
+                          <div>
+                            <strong>Luas Poligon:</strong>{' '}
+                            {Number(selectedItr.polygonProps.LUASHA).toLocaleString('id-ID', { maximumFractionDigits: 2 })} Ha
+                          </div>
+                        ) : selectedItr.luasKm2 ? (
+                          <div>
+                            <strong>Luas Poligon:</strong> {selectedItr.luasKm2} km²
+                          </div>
+                        ) : null}
+                      </div>
                     </div>
                   )}
-                  <div>
-                    <strong>Sebaran Kawasan:</strong>{' '}
-                    <span className="text-slate-700 leading-relaxed">
-                      {selectedItr.aturan?.lokasi || selectedItr.kecamatanName}
-                    </span>
-                  </div>
-                </div>
 
-                {/* Detail Poligon Spasial yang Diklik */}
-                <div className="bg-slate-50 rounded-xl p-2.5 text-[10.5px] font-mono text-slate-600 border border-slate-200/80 flex items-center justify-between gap-2 flex-wrap">
-                  <div>
-                    <strong>Titik Koordinat:</strong> {Math.abs(selectedItr.lat)}&deg; {selectedItr.lat < 0 ? 'S' : 'N'}, {selectedItr.lng}&deg; E
-                  </div>
-                  {selectedItr.polygonProps?.LUASHA ? (
-                    <div>
-                      <strong>Luas Poligon:</strong>{' '}
-                      {Number(selectedItr.polygonProps.LUASHA).toLocaleString('id-ID', { maximumFractionDigits: 2 })} Ha
-                    </div>
-                  ) : selectedItr.luasKm2 ? (
-                    <div>
-                      <strong>Luas Poligon:</strong> {selectedItr.luasKm2} km²
-                    </div>
-                  ) : null}
-                </div>
-              </div>
+                  {/* KETENTUAN PEMANFAATAN */}
+                  {isRdtrSubLayer ? (
+                    <div className="border border-slate-200 rounded-2xl p-4 bg-white shadow-2xs space-y-3">
+                      <div className="flex items-center justify-between pb-1.5 border-b border-slate-100">
+                        <h4 className="font-black text-xs uppercase tracking-wide text-slate-900">
+                          Ketentuan Pemanfaatan
+                        </h4>
+                        <span className="text-[10px] font-mono font-bold text-slate-500">
+                          ITBX RDTR
+                        </span>
+                      </div>
 
-              {/* KETENTUAN PEMANFAATAN (FORMAT TEKS TEBAL & BULLET POINTS) */}
-              <div className="border border-slate-200 rounded-2xl p-4 bg-white shadow-2xs space-y-3">
-                <div className="flex items-center justify-between pb-1.5 border-b border-slate-100">
-                  <h4 className="font-black text-xs uppercase tracking-wide text-slate-900">
-                    Ketentuan Pemanfaatan
-                  </h4>
-                  {selectedItr.aturan?.rujukanPemanfaatan && (
-                    <span className="text-[10px] font-mono font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200">
-                      Rujukan: {selectedItr.aturan.rujukanPemanfaatan}
-                    </span>
+                      <button
+                        type="button"
+                        onClick={handleOpenItbxModal}
+                        className="w-full py-3 px-4 rounded-xl bg-[#15803D] hover:bg-[#166534] text-white font-bold text-xs flex items-center justify-between gap-2 shadow-sm transition-colors cursor-pointer"
+                      >
+                        <span className="inline-flex items-center gap-2">
+                          <BookOpen className="w-4 h-4 shrink-0" />
+                          <span>Cek Ketentuan ITBX</span>
+                        </span>
+                        <ChevronRight className="w-4 h-4 shrink-0" />
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="border border-slate-200 rounded-2xl p-4 bg-white shadow-2xs space-y-3">
+                      <div className="flex items-center justify-between pb-1.5 border-b border-slate-100">
+                        <h4 className="font-black text-xs uppercase tracking-wide text-slate-900">
+                          Ketentuan Pemanfaatan
+                        </h4>
+                        {selectedItr.aturan?.rujukanPemanfaatan && (
+                          <span className="text-[10px] font-mono font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200">
+                            Rujukan: {selectedItr.aturan.rujukanPemanfaatan}
+                          </span>
+                        )}
+                      </div>
+
+                      {/* 1. Diperbolehkan */}
+                      {selectedItr.aturan?.ketentuanPemanfaatan?.diperbolehkan && selectedItr.aturan.ketentuanPemanfaatan.diperbolehkan.length > 0 && (
+                        <div className="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 text-emerald-950">
+                          <strong className="text-emerald-900 text-xs flex items-center gap-1.5 mb-1.5">
+                            <span className="w-2 h-2 rounded-full bg-emerald-600"></span>
+                            Diperbolehkan:
+                          </strong>
+                          <ul className="list-disc list-inside space-y-1 text-[11px] text-emerald-950 pl-1 font-medium">
+                            {selectedItr.aturan.ketentuanPemanfaatan.diperbolehkan.map((item, idx) => (
+                              <li key={idx} className="leading-snug">
+                                <strong>{item}</strong>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+
+                      {/* 2. Diperbolehkan Bersyarat */}
+                      {selectedItr.aturan?.ketentuanPemanfaatan?.diperbolehkanBersyarat && selectedItr.aturan.ketentuanPemanfaatan.diperbolehkanBersyarat.length > 0 && (
+                        <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-200 text-amber-950">
+                          <strong className="text-amber-900 text-xs flex items-center gap-1.5 mb-1.5">
+                            <span className="w-2 h-2 rounded-full bg-amber-600"></span>
+                            Diperbolehkan Bersyarat:
+                          </strong>
+                          <ul className="list-disc list-inside space-y-1 text-[11px] text-amber-950 pl-1 font-medium">
+                            {selectedItr.aturan.ketentuanPemanfaatan.diperbolehkanBersyarat.map((item, idx) => (
+                              <li key={idx} className="leading-snug">
+                                <strong>{item}</strong>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+
+                      {/* 3. Dilarang */}
+                      {selectedItr.aturan?.ketentuanPemanfaatan?.dilarang && selectedItr.aturan.ketentuanPemanfaatan.dilarang.length > 0 && (
+                        <div className="p-3 rounded-xl bg-rose-50/70 border border-rose-200 text-rose-950">
+                          <strong className="text-rose-900 text-xs flex items-center gap-1.5 mb-1.5">
+                            <span className="w-2 h-2 rounded-full bg-rose-600"></span>
+                            Dilarang:
+                          </strong>
+                          <ul className="list-disc list-inside space-y-1 text-[11px] text-rose-950 pl-1 font-medium">
+                            {selectedItr.aturan.ketentuanPemanfaatan.dilarang.map((item, idx) => (
+                              <li key={idx} className="leading-snug">
+                                <strong>{item}</strong>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+
+                      {/* 4. Wajib */}
+                      {selectedItr.aturan?.ketentuanPemanfaatan?.wajib && selectedItr.aturan.ketentuanPemanfaatan.wajib.length > 0 && (
+                        <div className="p-3 rounded-xl bg-blue-50/70 border border-blue-200 text-blue-950">
+                          <strong className="text-blue-900 text-xs flex items-center gap-1.5 mb-1.5">
+                            <span className="w-2 h-2 rounded-full bg-blue-600"></span>
+                            Wajib:
+                          </strong>
+                          <ul className="list-disc list-inside space-y-1 text-[11px] text-blue-950 pl-1 font-medium">
+                            {selectedItr.aturan.ketentuanPemanfaatan.wajib.map((item, idx) => (
+                              <li key={idx} className="leading-snug">
+                                <strong>{item}</strong>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+
+                      {/* 5. Pengecualian */}
+                      {selectedItr.aturan?.ketentuanPemanfaatan?.pengecualian && selectedItr.aturan.ketentuanPemanfaatan.pengecualian.length > 0 && (
+                        <div className="p-3 rounded-xl bg-indigo-50/70 border border-indigo-200 text-indigo-950">
+                          <strong className="text-indigo-900 text-xs flex items-center gap-1.5 mb-1.5">
+                            <span className="w-2 h-2 rounded-full bg-indigo-600"></span>
+                            Pengecualian:
+                          </strong>
+                          <ul className="list-disc list-inside space-y-1 text-[11px] text-indigo-950 pl-1 font-medium">
+                            {selectedItr.aturan.ketentuanPemanfaatan.pengecualian.map((item, idx) => (
+                              <li key={idx} className="leading-snug">
+                                <strong>{item}</strong>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+
+                      {/* 6. Intensitas Khusus */}
+                      {selectedItr.aturan?.ketentuanPemanfaatan?.intensitas && (
+                        <div className="p-3 rounded-xl bg-slate-100 border border-slate-200 text-slate-900 text-[11.5px] leading-relaxed">
+                          <strong>Intensitas:</strong> {selectedItr.aturan.ketentuanPemanfaatan.intensitas}
+                        </div>
+                      )}
+
+                      {/* 7. Jarak Aman */}
+                      {selectedItr.aturan?.ketentuanPemanfaatan?.jarakAman && (
+                        <div className="p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-[11.5px] leading-relaxed">
+                          <strong>Jarak Aman:</strong> {selectedItr.aturan.ketentuanPemanfaatan.jarakAman}
+                        </div>
+                      )}
+                    </div>
                   )}
-                </div>
-
-                {/* 1. Diperbolehkan */}
-                {selectedItr.aturan?.ketentuanPemanfaatan?.diperbolehkan && selectedItr.aturan.ketentuanPemanfaatan.diperbolehkan.length > 0 && (
-                  <div className="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 text-emerald-950">
-                    <strong className="text-emerald-900 text-xs flex items-center gap-1.5 mb-1.5">
-                      <span className="w-2 h-2 rounded-full bg-emerald-600"></span>
-                      Diperbolehkan:
-                    </strong>
-                    <ul className="list-disc list-inside space-y-1 text-[11px] text-emerald-950 pl-1 font-medium">
-                      {selectedItr.aturan.ketentuanPemanfaatan.diperbolehkan.map((item, idx) => (
-                        <li key={idx} className="leading-snug">
-                          <strong>{item}</strong>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-
-                {/* 2. Diperbolehkan Bersyarat */}
-                {selectedItr.aturan?.ketentuanPemanfaatan?.diperbolehkanBersyarat && selectedItr.aturan.ketentuanPemanfaatan.diperbolehkanBersyarat.length > 0 && (
-                  <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-200 text-amber-950">
-                    <strong className="text-amber-900 text-xs flex items-center gap-1.5 mb-1.5">
-                      <span className="w-2 h-2 rounded-full bg-amber-600"></span>
-                      Diperbolehkan Bersyarat:
-                    </strong>
-                    <ul className="list-disc list-inside space-y-1 text-[11px] text-amber-950 pl-1 font-medium">
-                      {selectedItr.aturan.ketentuanPemanfaatan.diperbolehkanBersyarat.map((item, idx) => (
-                        <li key={idx} className="leading-snug">
-                          <strong>{item}</strong>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-
-                {/* 3. Dilarang */}
-                {selectedItr.aturan?.ketentuanPemanfaatan?.dilarang && selectedItr.aturan.ketentuanPemanfaatan.dilarang.length > 0 && (
-                  <div className="p-3 rounded-xl bg-rose-50/70 border border-rose-200 text-rose-950">
-                    <strong className="text-rose-900 text-xs flex items-center gap-1.5 mb-1.5">
-                      <span className="w-2 h-2 rounded-full bg-rose-600"></span>
-                      Dilarang:
-                    </strong>
-                    <ul className="list-disc list-inside space-y-1 text-[11px] text-rose-950 pl-1 font-medium">
-                      {selectedItr.aturan.ketentuanPemanfaatan.dilarang.map((item, idx) => (
-                        <li key={idx} className="leading-snug">
-                          <strong>{item}</strong>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-
-                {/* 4. Wajib */}
-                {selectedItr.aturan?.ketentuanPemanfaatan?.wajib && selectedItr.aturan.ketentuanPemanfaatan.wajib.length > 0 && (
-                  <div className="p-3 rounded-xl bg-blue-50/70 border border-blue-200 text-blue-950">
-                    <strong className="text-blue-900 text-xs flex items-center gap-1.5 mb-1.5">
-                      <span className="w-2 h-2 rounded-full bg-blue-600"></span>
-                      Wajib:
-                    </strong>
-                    <ul className="list-disc list-inside space-y-1 text-[11px] text-blue-950 pl-1 font-medium">
-                      {selectedItr.aturan.ketentuanPemanfaatan.wajib.map((item, idx) => (
-                        <li key={idx} className="leading-snug">
-                          <strong>{item}</strong>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-
-                {/* 5. Pengecualian */}
-                {selectedItr.aturan?.ketentuanPemanfaatan?.pengecualian && selectedItr.aturan.ketentuanPemanfaatan.pengecualian.length > 0 && (
-                  <div className="p-3 rounded-xl bg-indigo-50/70 border border-indigo-200 text-indigo-950">
-                    <strong className="text-indigo-900 text-xs flex items-center gap-1.5 mb-1.5">
-                      <span className="w-2 h-2 rounded-full bg-indigo-600"></span>
-                      Pengecualian:
-                    </strong>
-                    <ul className="list-disc list-inside space-y-1 text-[11px] text-indigo-950 pl-1 font-medium">
-                      {selectedItr.aturan.ketentuanPemanfaatan.pengecualian.map((item, idx) => (
-                        <li key={idx} className="leading-snug">
-                          <strong>{item}</strong>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-
-                {/* 6. Intensitas Khusus */}
-                {selectedItr.aturan?.ketentuanPemanfaatan?.intensitas && (
-                  <div className="p-3 rounded-xl bg-slate-100 border border-slate-200 text-slate-900 text-[11.5px] leading-relaxed">
-                    <strong>Intensitas:</strong> {selectedItr.aturan.ketentuanPemanfaatan.intensitas}
-                  </div>
-                )}
-
-                {/* 7. Jarak Aman */}
-                {selectedItr.aturan?.ketentuanPemanfaatan?.jarakAman && (
-                  <div className="p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-[11.5px] leading-relaxed">
-                    <strong>Jarak Aman:</strong> {selectedItr.aturan.ketentuanPemanfaatan.jarakAman}
-                  </div>
-                )}
-              </div>
 
               {/* PARAMETER INTENSITAS BANGUNAN */}
               {!selectedItr.isOutsideBoneBolango && (
@@ -2468,7 +2547,9 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
                 </button>
               </div>
 
-            </div>
+                </div>
+              );
+            })()}
           </aside>
         )}
 
@@ -4149,6 +4230,49 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
           </div>
         </div>
       )}
+
+      {/* =========================================================================
+          5. ITBX RDTR IFRAME MODAL (PER SUB-LAYER RDTR)
+         ========================================================================= */}
+      {isItbxModalOpen && selectedItr && (() => {
+        const itbxConfig = getRdtrItbxConfig(selectedItr.sourceLayer);
+        if (!itbxConfig) return null;
+        return (
+          <div className="fixed inset-0 z-50 w-screen h-screen bg-white text-slate-900 flex flex-col overflow-hidden font-sans">
+            <div className="px-4 sm:px-6 py-3 border-b border-slate-200 bg-slate-50 flex items-center justify-between gap-4 shrink-0">
+              <div className="min-w-0">
+                <h3 className="font-bold text-sm sm:text-base text-slate-900 truncate">
+                  {itbxConfig.title}
+                </h3>
+                <p className="text-[11px] text-slate-500 truncate">
+                  Zona [{selectedItr.aturan?.kodeZona || selectedItr.zoneCode}] {selectedItr.aturan?.namaKawasan || selectedItr.zoneName} · {itbxConfig.subtitle}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  soundEffects.playClick();
+                  setIsItbxModalOpen(false);
+                }}
+                aria-label="Tutup ketentuan ITBX"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-200/80 hover:bg-slate-300 text-slate-800 text-xs font-semibold cursor-pointer shrink-0 transition-colors"
+              >
+                <X className="w-4 h-4" />
+                <span>Tutup</span>
+              </button>
+            </div>
+
+            <div className="flex-1 w-full bg-white flex flex-col overflow-hidden">
+              <iframe
+                src={itbxConfig.src}
+                title={itbxConfig.title}
+                allowFullScreen
+                className="w-full h-full border-0 bg-white"
+              />
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 };
