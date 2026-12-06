@@ -394,7 +394,7 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
 
   // UI State matching Modern GIS Portal Reference
   const [activeDrawer, setActiveDrawer] = useState<DrawerTab | null>('layer');
-  const [mapTheme, setMapTheme] = useState<MapTheme>('pola_ruang');
+  const [mapTheme, setMapTheme] = useState<MapTheme>('administrasi');
   const [selectedBasemap, setSelectedBasemap] = useState<'osm' | 'satelit' | 'positron' | 'topo'>('osm');
 
   // Layer Controls State (Administrasi: Batas Desa)
@@ -403,11 +403,11 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
   const [showBatasDesa, setShowBatasDesa] = useState<boolean>(true);
   const [isAdminLayersLoaded, setIsAdminLayersLoaded] = useState<boolean>(false);
 
-  // Pola Ruang Layer & 3 Sub-Layers State
-  const [showPolaRuang, setShowPolaRuang] = useState<boolean>(true);
-  const [showPolaRtrw, setShowPolaRtrw] = useState<boolean>(true);
-  const [showPolaRdtrPwjKta, setShowPolaRdtrPwjKta] = useState<boolean>(true);
-  const [showPolaRdtrYia, setShowPolaRdtrYia] = useState<boolean>(true);
+  // Pola Ruang Layer & 3 Sub-Layers State (nonaktif saat awal dibuka, hanya Layer Administrasi yang menyala)
+  const [showPolaRuang, setShowPolaRuang] = useState<boolean>(false);
+  const [showPolaRtrw, setShowPolaRtrw] = useState<boolean>(false);
+  const [showPolaRdtrPwjKta, setShowPolaRdtrPwjKta] = useState<boolean>(false);
+  const [showPolaRdtrYia, setShowPolaRdtrYia] = useState<boolean>(false);
   const [polaRuangOpacity, setPolaRuangOpacity] = useState<number>(0.75);
   const [isPolaRuangLoaded, setIsPolaRuangLoaded] = useState<boolean>(false);
   const [polaRuangFileName, setPolaRuangFileName] = useState<string>('pola_ruang.json');
@@ -422,8 +422,8 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
   const [selectedPolaCodeFilter, setSelectedPolaCodeFilter] = useState<string | null>(null);
   const [polaRuangCounts, setPolaRuangCounts] = useState<Record<string, number>>({});
 
-  // Struktur Ruang Layer State (auto-loaded from /struktur_ruang.json)
-  const [showStrukturRuang, setShowStrukturRuang] = useState<boolean>(true);
+  // Struktur Ruang Layer State (auto-loaded from /struktur_ruang.json, nonaktif saat awal dibuka)
+  const [showStrukturRuang, setShowStrukturRuang] = useState<boolean>(false);
   const [strukturRuangOpacity, setStrukturRuangOpacity] = useState<number>(0.9);
   const [isStrukturRuangLoaded, setIsStrukturRuangLoaded] = useState<boolean>(false);
   const [strukturRuangFileName, setStrukturRuangFileName] = useState<string>('struktur_ruang.json');
@@ -431,7 +431,7 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
   const [strukturRuangSearch, setStrukturRuangSearch] = useState<string>('');
 
   const [showIzinOnline, setShowIzinOnline] = useState<boolean>(true);
-  const [activeLegendSubtab, setActiveLegendSubtab] = useState<'administrasi' | 'pola_ruang' | 'struktur_ruang'>('pola_ruang');
+  const [activeLegendSubtab, setActiveLegendSubtab] = useState<'administrasi' | 'pola_ruang' | 'struktur_ruang'>('administrasi');
 
   // Measure / Tool Mode
   const [isMeasuring, setIsMeasuring] = useState<boolean>(false);
@@ -467,6 +467,15 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
   const handleOpenItbxModal = () => {
     soundEffects.playClick();
     setIsItbxModalOpen(true);
+  };
+
+  const enablePolaRuangLayer = () => {
+    setShowPolaRuang(true);
+    if (!showPolaRtrw && !showPolaRdtrPwjKta && !showPolaRdtrYia) {
+      setShowPolaRtrw(true);
+      if (isRdtrPwjKtaLoaded) setShowPolaRdtrPwjKta(true);
+      if (isRdtrYiaLoaded) setShowPolaRdtrYia(true);
+    }
   };
 
   const getDesaFeatureStyle = (): L.PathOptions => {
@@ -3215,7 +3224,7 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
                                   key={item.code}
                                   onClick={() => {
                                     soundEffects.playClick();
-                                    if (!showPolaRuang) setShowPolaRuang(true);
+                                    if (!showPolaRuang) enablePolaRuangLayer();
                                     setSelectedPolaCodeFilter(isSelected ? null : item.code);
                                   }}
                                   className={`p-2 rounded-xl border transition-all cursor-pointer group flex items-start gap-2.5 ${
@@ -3335,7 +3344,7 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
                                   key={item.code}
                                   onClick={() => {
                                     soundEffects.playClick();
-                                    if (!showPolaRuang) setShowPolaRuang(true);
+                                    if (!showPolaRuang) enablePolaRuangLayer();
                                     setSelectedPolaCodeFilter(isSelected ? null : item.code);
                                   }}
                                   className={`p-2 rounded-xl border transition-all cursor-pointer group flex items-start gap-2.5 ${
@@ -3407,7 +3416,7 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
                                               onClick={(ev) => {
                                                 ev.stopPropagation();
                                                 soundEffects.playClick();
-                                                if (!showPolaRuang) setShowPolaRuang(true);
+                                                if (!showPolaRuang) enablePolaRuangLayer();
                                                 setSelectedPolaCodeFilter(isSubSelected ? null : sub.code);
                                               }}
                                               className={`flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-md border transition-colors cursor-pointer ${
@@ -3458,7 +3467,11 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
                           <button
                             onClick={() => {
                               soundEffects.playClick();
-                              setShowPolaRuang(!showPolaRuang);
+                              if (showPolaRuang) {
+                                setShowPolaRuang(false);
+                              } else {
+                                enablePolaRuangLayer();
+                              }
                             }}
                             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer shadow-2xs ${
                               showPolaRuang
@@ -3937,7 +3950,7 @@ export const CekItrPage: React.FC<CekItrPageProps> = ({
                     onClick={() => {
                       soundEffects.playClick();
                       setMapTheme('pola_ruang');
-                      setShowPolaRuang(true);
+                      enablePolaRuangLayer();
                       setActiveLegendSubtab('pola_ruang');
                     }}
                     className={`p-3.5 rounded-2xl border transition-all cursor-pointer ${
